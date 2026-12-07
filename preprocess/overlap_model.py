@@ -29,14 +29,20 @@ def scan(a):
     return out
 
 
+def tables():
+    """({정답 해시: {같은 그림의 SAgoge 해시: 차이}}, {SArena 문항: png md5}, 빈 그림 md5, {SAgoge 그림: png md5})"""
+    J = json.load(open(f"{DATA}/overlap/png.json")); blank = {h for h, n in collections.Counter(J["sagoge"].values()).items() if n > 1000}
+    meta = {m["id"]: m["h"] for p in glob.glob(f"{NEAR}/meta_*.jsonl") for m in map(json.loads, open(p))}
+    near = {c["h"]: {} if c["flat"] else {c["h"]: 0., **{meta[n["id"]]: n["ink"] for n in c["near"] if same(n)}} for c in map(json.loads, open(f"{NEAR}/cand.jsonl"))}
+    return near, {i: h for h, v in J["sarena"].items() for i in v}, blank, J["sagoge"]
+
+
 def main(name, path):
     rows = collections.defaultdict(set); os.makedirs(OUT, exist_ok=True)
     ids = rows_of(path)[1] if path.endswith(".jsonl") else {(b.decode(), t.decode(), s.decode(), int(i)) for l in open(path, "rb") if not l.startswith(b"#") for b, t, s, i in ID.findall(l)}
     for b, t, s, i in ids: rows[b, t, s].add(i)
-    J = json.load(open(f"{DATA}/overlap/png.json")); blank = {h for h, n in collections.Counter(J["sagoge"].values()).items() if n > 1000}; by_item = {i: h for h, v in J["sarena"].items() for i in v}
-    meta = {m["id"]: m["h"] for p in glob.glob(f"{NEAR}/meta_*.jsonl") for m in map(json.loads, open(p))}
-    near = {c["h"]: {} if c["flat"] else {c["h"]: 0., **{meta[n["id"]]: n["ink"] for n in c["near"] if same(n)}} for c in map(json.loads, open(f"{NEAR}/cand.jsonl"))}; want = set().union(*near.values())
-    with Pool(6) as p: hit = [x for o in p.map(scan, [(k, rows[k], want, J["sagoge"], set(by_item.values()) - blank) for k in RAW]) for x in o]
+    near, by_item, blank, png = tables(); want = set().union(*near.values())
+    with Pool(6) as p: hit = [x for o in p.map(scan, [(k, rows[k], want, png, set(by_item.values()) - blank) for k in RAW]) for x in o]
     by_h, by_p = collections.defaultdict(list), collections.defaultdict(list)
     for x in hit: by_h[x[1]].append(x); by_p[x[2]].append(x)
     res = []

@@ -10,6 +10,7 @@
   /api/runs?bench&task                        그 과제에 출력 그림이 있는 모델 목록과 점수
   /api/answer?bench&task&run&id               모델 출력 원문 (plan + svg) 과 토큰 수
   /api/groups · /api/pool?gid&show&min_el&max_el&…   고르기 탭의 그룹과 문항
+  /api/overlap?bench&kind&task&trained&q&page&n   SAgoge 와 SArena 에 같이 들어 있는 그림과 분류별 개수
   POST /api/pick · /api/groups/{create,rename,delete,save}   담기 · 빼기 · 그룹 관리 · jsonl 저장
   /file/<절대 경로>                             /DATA 아래 허용된 폴더의 그림 · svg 파일
 """
@@ -17,7 +18,7 @@ import argparse, json, os, sys, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from common.paths import ALLOW, MEDIA, WEB
-from server import select
+from server import overlap, select
 from server.runs import answers, runs
 from server.sagoge import by_id, sagoge
 from server.sarena import sarena
@@ -51,6 +52,7 @@ class H(SimpleHTTPRequestHandler):
             if u.path == "/api/answer": return self.api_answer(q)
             if u.path == "/api/groups": return self.send_json(select.groups())
             if u.path == "/api/pool": return self.api_pool(q)
+            if u.path == "/api/overlap": return self.api_overlap(q)
             if u.path == "/api/summary": return self.api_summary()
             self.send_json({"error": "없는 경로"}, 404)
         except Exception as e:
@@ -96,6 +98,9 @@ class H(SimpleHTTPRequestHandler):
         lo, hi = int(q.get("min_el") or 0), int(q.get("max_el") or 10**9); items = [x for x in items if lo <= x["n_el"] <= hi]
         r = page(items, q.get("q", ""), max(1, int(q.get("page", 1))), max(1, int(q.get("n") or 60)))
         r["picked"] = [x["id"] for x in r["items"] if x["id"] in ids]; self.send_json(r)
+
+    def api_overlap(self, q):
+        items, n = overlap.search(q); self.send_json({**page(items, "", max(1, int(q.get("page", 1))), min(500, max(1, int(q.get("n") or 60)))), "counts": n})
 
     def api_sarena(self, q):
         bench, task = q.get("bench", "icon"), q.get("task", "text2svg"); items = sarena(bench, task)

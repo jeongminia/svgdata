@@ -4,12 +4,12 @@
 <link rel="stylesheet" href="/css/style.css"></head><body><div class="wrap">
 <header>
  <h1>svgdata <small id="sum"></small></h1>
- <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-select">실험 데이터 고르기</button></div>
+ <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-select">실험 데이터 고르기</button><button id="t-overlap">겹친 데이터 (SAgoge ∩ SArena)</button></div>
  <div class="bar" id="bar-sagoge">
   <label>종류 <select id="g-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
   <label>과제 <select id="g-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
   <label>stage <select id="g-stage"><option value="stage1">stage1</option><option value="stage2">stage2</option></select></label>
-  <label title="이 서버의 학습 · 검증 목록 기준. 다른 서버에서 학습한 scaleup 목록은 빠져 있습니다.">학습에 씀 (scaleup 제외) <select id="g-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
+  <label title="이 서버의 학습 · 검증 목록 기준. scaleup 목록은 빠져 있습니다.">학습에 씀 (scaleup 제외) <select id="g-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
   <input id="g-q" type="search" placeholder="지시문 · id 검색 (Enter)">
   <label>한 줄에 <input id="g-cols" type="number" value="10" min="2" max="30"></label>
   <label>한 페이지 <input id="g-n" type="number" value="100" min="10" max="500"></label>
@@ -37,7 +37,7 @@
    <label>종류 <select id="p-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
    <label>과제 <select id="p-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
    <label>stage <select id="p-stage"><option value="stage1">stage1</option><option value="stage2">stage2</option></select></label>
-   <label title="이 서버의 학습 · 검증 목록 기준. 다른 서버에서 학습한 scaleup 목록은 빠져 있습니다.">학습에 씀 (scaleup 제외) <select id="p-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
+   <label title="이 서버의 학습 · 검증 목록 기준. scaleup 목록은 빠져 있습니다.">학습에 씀 (scaleup 제외) <select id="p-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
    <label>요소 수 <input id="p-min" type="number" min="0" placeholder="최소"> – <input id="p-max" type="number" min="0" placeholder="최대"></label>
    <input id="p-q" type="search" placeholder="지시문 · id 검색 (Enter)">
    <label>한 줄에 <input id="p-cols" type="number" value="12" min="2" max="30"></label>
@@ -45,6 +45,14 @@
    <button class="b" id="p-addall">이 페이지 모두 담기</button><button class="b" id="p-delall">이 페이지 모두 빼기</button>
    <span class="count" id="p-count"></span>
   </div>
+ </div>
+ <div class="bar" id="bar-overlap" hidden>
+  <label>SArena 과제 <select id="o-task"><option value="">전부</option><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
+  <label>우리 학습에 씀 <select id="o-trained"><option value="">전부</option><option value="scaleup">scaleup 학습에 씀</option><option value="local">다른 실험 학습 목록에 있음</option><option value="any">하나라도 씀</option><option value="none">쓴 적 없음</option></select></label>
+  <input id="o-q" type="search" placeholder="지시문 · SArena 번호 · SAgoge id 검색 (Enter)">
+  <label>한 줄에 <input id="o-cols" type="number" value="8" min="2" max="30"></label>
+  <label>한 페이지 <input id="o-n" type="number" value="80" min="10" max="500"></label>
+  <span class="count" id="o-count"></span>
  </div>
  <div id="status"></div>
 </header>
@@ -58,6 +66,11 @@
  <div class="pager"><button class="b" id="s-prev">← 이전</button><span class="count" id="s-page"></span><button class="b" id="s-next">다음 →</button></div>
 </div>
 <div id="v-select" hidden><p class="hint" style="margin:10px 0 0">누르기: 하나 담기/빼기 · 끌기: 사각형에 닿은 것 모두 담기 · Alt(⌥)+끌기: 빼기 · 터치: 길게 누른 뒤 끌기 · Esc: 취소</p><div class="grid" id="p-grid"></div><div class="pager"><button class="b" id="p-prev">← 이전</button><span class="count" id="p-page"></span><button class="b" id="p-next">다음 →</button></div></div>
+<div id="v-overlap" hidden>
+ <div class="scorebox"><table class="scores kinds" id="o-table"></table></div>
+ <p class="hint">숫자를 누르면 그 묶음만 보입니다. 왼쪽이 SArena 정답, 오른쪽이 SAgoge 그림입니다. 두 과제에 같은 번호 · 같은 정답으로 있는 문항은 하나로 셉니다.</p>
+ <div class="grid" id="o-grid"></div><div class="pager"><button class="b" id="o-prev">← 이전</button><span class="count" id="o-page"></span><button class="b" id="o-next">다음 →</button></div>
+</div>
 <p class="count" style="margin-top:28px">키: <kbd>←</kbd>/<kbd>→</kbd> 페이지 · 그림을 누르면 크게 보기 + SVG 원문 · 지시문을 누르면 펼치기</p>
 </div>
 <dialog id="dlg"><div class="dlg"><div><div class="big"><img id="d-img" alt=""></div><p class="count" id="d-meta"></p></div><div><h3 id="d-title"></h3><div class="ins" id="d-ins"></div><pre id="d-pre"></pre><div class="bar" style="margin-top:8px"><button class="b" id="d-copy">SVG 복사</button><button class="b" id="d-close">닫기</button></div></div></div></dialog>
@@ -65,4 +78,5 @@
 <script src="/js/sagoge.js"></script>
 <script src="/js/sarena.js"></script>
 <script src="/js/select.js"></script>
+<script src="/js/overlap.js"></script>
 <script src="/js/main.js"></script></body></html>
