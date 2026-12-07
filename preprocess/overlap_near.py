@@ -82,7 +82,8 @@ def compare(job):
     for i, svg in cands:
         try: b = np.asarray(draw(svg, BIG), np.int16)
         except Exception: continue
-        d = abs(a - b).max(2); ink = ((a.min(2) < 245) | (b.min(2) < 245)).sum(); out.append((i, float(abs(a - b).mean()), float((d > 40).mean()), float((d > 40).sum() / max(ink, 1))))
+        k = 255 / max(255 - int(a.min()), 8); u, v = (255 - (255 - x) * k for x in (a, b))          # 옅은 그림은 대비를 키워서 봄
+        d = abs(u - v).max(2); ink = ((u.min(2) < 245) | (v.min(2) < 245)).sum(); out.append((i, float(abs(a - b).mean()), float((d > 40).mean()), float((d > 40).sum() / max(ink, 1))))
     return out
 
 
