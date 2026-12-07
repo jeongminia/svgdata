@@ -2,7 +2,8 @@
 
   python3 -m preprocess.mark_used
 
-기준: 이 서버의 학습 · 검증 목록 (data/**/*train*.jsonl · *val*.jsonl) 에 한 번이라도 들어간 SVG 면 used = true.
+기준: 이 서버의 학습 · 검증 목록 (data/**/train*.jsonl · val*.jsonl) 에 한 번이라도 들어간 SVG 면 used = true.
+src_train.jsonl 처럼 다른 이름으로 시작하는 파일은 후보 모음이라 보지 않는다.
 같은 SVG 가 과제마다 다른 줄에 있으므로 id 가 아니라 원본 SVG 의 md5 로 대조한다.
 다른 서버에서 학습한 scaleup 의 목록은 여기 없어서 빠진다.
 """
@@ -23,7 +24,7 @@ def md5(svg): return hashlib.md5(svg.encode()).hexdigest()
 
 def train_files():
     out = subprocess.run(["find", "-L", f"{SVG}/data", "-name", "SAgoge", "-prune", "-o", "-type", "f", "-name", "*.jsonl", "-print"], capture_output=True, text=True).stdout.split("\n")
-    return sorted({os.path.realpath(p) for p in out if p and re.search(r"train|val", os.path.basename(p)) and not any(s in p for s in SKIP)})
+    return sorted({os.path.realpath(p) for p in out if p and re.match(r"train|val", os.path.basename(p)) and not any(s in p for s in SKIP)})
 
 
 def rows_of(path):
