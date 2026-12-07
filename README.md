@@ -35,7 +35,8 @@ ssh -L 8790:localhost:8790 <서버>
 | 모델 출력 · 점수 | 실험마다 다름 | `eval_runs` |
 
 - SArena 는 저자 수정판을 씁니다. 일러스트 text2svg 의 정답은 `text2svg_references` 에서 읽습니다.
-- `SAgoge-train` 표시는 아이콘 text2svg 의 s2-icon · s8-copy 학습 문항만 기준으로 합니다. 다른 묶음은 학습에 쓴 문항도 `SAgoge-others` 로 나옵니다.
+- `SAgoge-train` 은 이 서버의 학습 · 검증 목록에 한 번이라도 들어간 SVG 이고, 나머지가 `SAgoge-others` 입니다. 과제가 달라도 SVG 가 같으면 학습에 쓴 것으로 봅니다.
+- scaleup 의 학습 목록은 다른 서버에 있어 이 표시에 들어 있지 않습니다.
 
 ## Rebuild Samples
 
@@ -43,6 +44,7 @@ ssh -L 8790:localhost:8790 <서버>
 
 ```bash
 python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1 --n 3000
+python3 -m preprocess.mark_used    # 학습에 쓴 문항 표시
 ```
 
 ## Structure
@@ -60,6 +62,7 @@ web/              브라우저 화면
   js/               공통 · SAgoge 탭 · SArena 탭 · 시작
 preprocess/       미리 한 번 실행하는 작업
   sample_sagoge.py  SAgoge 표본 뽑기
+  mark_used.py      학습에 쓴 문항 표시
 common/           함께 쓰는 경로 · 파일 읽기
 data/             표본과 로그 (/DATA 링크, git 제외)
 ```
