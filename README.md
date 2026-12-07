@@ -72,6 +72,8 @@ web/              브라우저 화면
 preprocess/       미리 한 번 실행하는 작업
   sample_sagoge.py  SAgoge 표본 뽑기
   mark_used.py      학습에 쓴 문항 표시
+  overlap.py        SArena 와 같은 PNG 찾기
+  overlap_report.py SArena 와 겹친 문항 집계
 common/           함께 쓰는 경로 · 파일 읽기
 data/             표본 · 고른 기록 · 로그 (/DATA 링크, git 제외)
 ```
