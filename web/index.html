@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/css/style.css"></head><body><div class="wrap">
 <header>
  <h1>svgdata <small id="sum"></small></h1>
- <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button></div>
+ <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-select">실험 데이터 고르기</button></div>
  <div class="bar" id="bar-sagoge">
   <label>종류 <select id="g-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
   <label>과제 <select id="g-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
@@ -24,6 +24,26 @@
   <label>그림 크기 <input id="s-cw" type="number" value="160" min="80" max="400" step="20"></label>
   <span class="count" id="s-count"></span>
  </div>
+ <div id="bar-select" class="selbar" hidden>
+  <div class="bar">
+   <label>그룹 <select id="p-group"></select></label>
+   <button class="b" id="p-rename">이름 바꾸기</button><button class="b" id="p-delete">지우기</button>
+   <input id="p-name" type="text" maxlength="60" placeholder="새 그룹 이름"><button class="b" id="p-create">그룹 만들기</button>
+   <button class="b pri" id="p-save">고른 것 저장 (jsonl)</button><span class="count" id="p-msg" role="status"></span>
+  </div>
+  <div class="bar">
+   <label>보기 <select id="p-show"><option value="">전부</option><option value="unpicked">아직 안 고른 것</option><option value="picked">이 그룹에 고른 것</option></select></label>
+   <label>종류 <select id="p-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
+   <label>과제 <select id="p-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
+   <label>stage <select id="p-stage"><option value="stage1">stage1</option><option value="stage2">stage2</option></select></label>
+   <label title="이 서버의 학습 · 검증 목록 기준. 다른 서버에서 학습한 scaleup 목록은 빠져 있습니다.">학습에 씀 (scaleup 제외) <select id="p-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
+   <label>요소 수 <input id="p-min" type="number" min="0" placeholder="최소"> – <input id="p-max" type="number" min="0" placeholder="최대"></label>
+   <input id="p-q" type="search" placeholder="지시문 · id 검색 (Enter)">
+   <label>칸 <input id="p-n" type="number" value="60" min="10" max="500"></label>
+   <button class="b" id="p-addall">이 페이지 모두 담기</button><button class="b" id="p-delall">이 페이지 모두 빼기</button>
+   <span class="count" id="p-count"></span>
+  </div>
+ </div>
  <div id="status"></div>
 </header>
 <div id="v-sagoge"><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
@@ -35,10 +55,12 @@
  <div class="rows" id="s-rows"></div>
  <div class="pager"><button class="b" id="s-prev">← 이전</button><span class="count" id="s-page"></span><button class="b" id="s-next">다음 →</button></div>
 </div>
-<p class="count" style="margin-top:28px">키: <kbd>←</kbd>/<kbd>→</kbd> 페이지 · 그림을 누르면 크게 보기 + SVG 원문 · 지시문을 누르면 펼치기</p>
+<div id="v-select" hidden><div class="grid" id="p-grid"></div><div class="pager"><button class="b" id="p-prev">← 이전</button><span class="count" id="p-page"></span><button class="b" id="p-next">다음 →</button></div></div>
+<p class="count" style="margin-top:28px">키: <kbd>←</kbd>/<kbd>→</kbd> 페이지 · 그림을 누르면 크게 보기 + SVG 원문 · 지시문을 누르면 펼치기 · 고르기 탭은 카드를 누르면 담기/빼기, Shift+누르기는 범위</p>
 </div>
 <dialog id="dlg"><div class="dlg"><div><div class="big"><img id="d-img" alt=""></div><p class="count" id="d-meta"></p></div><div><h3 id="d-title"></h3><div class="ins" id="d-ins"></div><pre id="d-pre"></pre><div class="bar" style="margin-top:8px"><button class="b" id="d-copy">SVG 복사</button><button class="b" id="d-close">닫기</button></div></div></div></dialog>
 <script src="/js/common.js"></script>
 <script src="/js/sagoge.js"></script>
 <script src="/js/sarena.js"></script>
+<script src="/js/select.js"></script>
 <script src="/js/main.js"></script></body></html>

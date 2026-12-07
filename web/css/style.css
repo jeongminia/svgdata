@@ -8,7 +8,7 @@ h1{font-size:17px;margin:0;display:flex;gap:14px;align-items:baseline}h1 small{c
 .tabs{display:flex;gap:4px}.tabs button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:5px 12px;border-radius:6px;cursor:pointer}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{font-size:12.5px;color:var(--mut);display:flex;gap:4px;align-items:center}
-select,input[type=search],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+select,input[type=search],input[type=text],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
 input[type=search]{flex:1 1 200px}input[type=number]{width:64px}
 button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
 button.b:disabled{opacity:.4;cursor:default}
@@ -47,3 +47,9 @@ pre{font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:bre
 .dlg h3{margin:0 0 6px;font-size:14px}.dlg .ins{font-size:12.5px;line-height:1.5;margin-bottom:8px}
 kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 @media (max-width:800px){.row{grid-template-columns:1fr}.dlg{grid-template-columns:1fr}}
+/* 고르기 탭 */
+.selbar{display:grid;gap:8px}button.b.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}#p-msg{overflow-wrap:anywhere}
+.card.pick{position:relative;border-width:2px;cursor:pointer;user-select:none;align-content:start}.card.pick .img{cursor:pointer}.card.pick .txt{cursor:pointer}
+.card.pick:focus-visible{outline:2px solid var(--fg);outline-offset:2px}.card.picked{border-color:var(--acc);background:var(--sel)}
+.tick{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
+.card.picked .tick{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}.zoom{position:absolute;top:12px;right:12px;padding:1px 7px!important;font-size:11.5px!important}

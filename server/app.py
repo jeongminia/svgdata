@@ -9,12 +9,15 @@
   /api/sarena?bench&task&page&n&q&runs&ids     SArena 문항 (정답 그림 · 지시문 · 캡션) + 고른 모델들의 출력
   /api/runs?bench&task                        그 과제에 출력 그림이 있는 모델 목록과 점수
   /api/answer?bench&task&run&id               모델 출력 원문 (plan + svg) 과 토큰 수
+  /api/groups · /api/pool?gid&show&min_el&max_el&…   고르기 탭의 그룹과 문항
+  POST /api/pick · /api/groups/{create,rename,delete,save}   담기 · 빼기 · 그룹 관리 · jsonl 저장
   /file/<절대 경로>                             /DATA 아래 허용된 폴더의 그림 · svg 파일
 """
 import argparse, json, os, sys, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from common.paths import ALLOW, MEDIA, WEB
+from server import select
 from server.runs import answers, runs
 from server.sagoge import sagoge
 from server.sarena import sarena
@@ -46,10 +49,25 @@ class H(SimpleHTTPRequestHandler):
             if u.path == "/api/sarena": return self.api_sarena(q)
             if u.path == "/api/runs": return self.send_json(runs(q.get("bench", "icon"), q.get("task", "text2svg")))
             if u.path == "/api/answer": return self.api_answer(q)
+            if u.path == "/api/groups": return self.send_json(select.groups())
+            if u.path == "/api/pool": return self.api_pool(q)
             if u.path == "/api/summary": return self.api_summary()
             self.send_json({"error": "없는 경로"}, 404)
         except Exception as e:
             self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
+
+    def do_POST(self):
+        try:
+            if self.headers.get("Content-Type", "").split(";")[0] != "application/json": return self.send_json({"error": "json 만 받습니다"}, 415)          # 다른 사이트가 보내는 폼 요청 막기
+            b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))); p = self.path
+            if p == "/api/pick": return self.send_json(select.pick(int(b["gid"]), list(b["ids"]), bool(b["on"])))
+            if p == "/api/groups/create": return self.send_json(select.create(b.get("name")))
+            if p == "/api/groups/rename": return self.send_json(select.rename(int(b["gid"]), b.get("name")))
+            if p == "/api/groups/delete": return self.send_json(select.delete(int(b["gid"])))
+            if p == "/api/groups/save": return self.send_json(select.save(int(b["gid"])))
+            self.send_json({"error": "없는 경로"}, 404)
+        except ValueError as e: self.send_json({"error": str(e)}, 400)
+        except Exception as e: self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def serve_file(self, path):
         path = os.path.abspath(path)
@@ -69,6 +87,15 @@ class H(SimpleHTTPRequestHandler):
         r = page(items, q.get("q", ""), int(q.get("page", 1)), int(q.get("n", 60)))
         r["items"] = [{**x, "image": f"{MEDIA}/{x['image']}" if x.get("image") else None} for x in r["items"]]
         r["meta"] = meta; self.send_json(r)
+
+    def api_pool(self, q):
+        gid = int(q.get("gid") or 0); ids = select.picked_ids(gid); show = q.get("show", "")
+        items = select.picked(gid) if show == "picked" else sagoge(q.get("bench", "icon"), q.get("task", "text2svg"), q.get("stage", "stage1"))[0]
+        if show == "unpicked": items = [x for x in items if x["id"] not in ids]
+        if q.get("used") in ("0", "1"): items = [x for x in items if x["used"] is (q["used"] == "1")]
+        lo, hi = int(q.get("min_el") or 0), int(q.get("max_el") or 10**9); items = [x for x in items if lo <= x["n_el"] <= hi]
+        r = page(items, q.get("q", ""), max(1, int(q.get("page", 1))), max(1, int(q.get("n") or 60)))
+        r["picked"] = [x["id"] for x in r["items"] if x["id"] in ids]; self.send_json(r)
 
     def api_sarena(self, q):
         bench, task = q.get("bench", "icon"), q.get("task", "text2svg"); items = sarena(bench, task)

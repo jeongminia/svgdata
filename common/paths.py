@@ -2,6 +2,7 @@
 import os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WEB = f"{HERE}/web"; DATA = f"{HERE}/data"
+SELECT = os.environ.get("SVGDATA_SELECT", f"{DATA}/select")          # 고른 기록과 저장한 jsonl
 SVG = "/DATA/jeongmin/svg"
 SAGOGE = f"{SVG}/data/SAgoge"; MEDIA = f"{SAGOGE}/media/media"
 SARENA = f"{SVG}/data/SArena_v2/zip"          # 저자 수정판 (11/07). 일러스트 text2svg 정답은 text2svg_references/
