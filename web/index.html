@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>svgdata · 데이터 · 벤치마크 보기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f7f5;--panel:#fff;--fg:#1b1f1d;--mut:#5d6661;--line:#dde2de;--acc:#2d6a4f;--acc-fg:#fff;--sel:#e3f0e8;--bad:#b5442d;
+ --font:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141816;--panel:#1c211e;--fg:#e4e8e5;--mut:#9aa39e;--line:#2c3430;--acc:#7cc4a0;--acc-fg:#10241a;--sel:#203229;--bad:#e3907c;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px}
+.wrap{padding:0 16px 40px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 8px;display:grid;gap:8px}
+h1{font-size:17px;margin:0;display:flex;gap:14px;align-items:baseline}h1 small{color:var(--mut);font-weight:400;font-size:12px}
+.tabs{display:flex;gap:4px}.tabs button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:5px 12px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{font-size:12.5px;color:var(--mut);display:flex;gap:4px;align-items:center}
+select,input[type=search],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+input[type=search]{flex:1 1 200px}input[type=number]{width:64px}
+button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+.count{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}.count b{color:var(--acc)}
+#status{font-size:12.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px;display:grid;gap:5px;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.img{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;cursor:zoom-in}
+.img img{width:100%;height:100%;object-fit:contain;display:block}
+.img .tag{position:absolute;left:3px;top:2px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:0 4px;border-radius:3px;font-family:var(--mono)}
+.img.none{display:grid;place-items:center;color:var(--bad);font-size:12px;background:var(--panel);cursor:default}
+.meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--mut);font-family:var(--mono);flex-wrap:wrap}
+.badge{color:var(--acc);font-weight:600}.badge.bad{color:var(--bad)}
+.txt{font-size:12.3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.txt.open{display:block}
+.cap{font-size:11.5px;color:var(--mut)}
+/* SArena 비교: 한 문항 = 한 줄, 정답 + 모델들 가로로 */
+.rows{display:grid;gap:10px;margin-top:12px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;grid-template-columns:230px 1fr;gap:10px}
+.row .strip{display:flex;gap:8px;overflow-x:auto}
+.row .cell{width:var(--cw,160px);flex:0 0 auto;display:grid;gap:3px}.cell .nm{font-size:11px;color:var(--mut);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorebox{max-height:280px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:6px}.scores th{cursor:pointer;position:sticky;top:0;background:var(--panel)}.scores{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.scores th,.scores td{border:1px solid var(--line);padding:3px 7px;text-align:right;white-space:nowrap}.scores th:first-child,.scores td:first-child{text-align:left}
+.scores tr.sel td{background:var(--sel)}.scores td.noimg{color:var(--mut)}
+details summary{cursor:pointer;color:var(--mut);font-size:12.5px;margin-top:8px}
+.runbox{display:flex;flex-wrap:wrap;gap:4px 10px;max-height:120px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--panel);font-size:12px}
+.runbox label{display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer}
+.pager{display:flex;gap:8px;align-items:center;margin-top:14px;justify-content:center}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+dialog{max-width:min(96vw,1100px);width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{display:grid;grid-template-columns:360px 1fr;gap:14px}.dlg .big{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:6px}
+.dlg .big img{width:100%;height:100%;object-fit:contain}
+pre{font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:60vh;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:0}
+.dlg h3{margin:0 0 6px;font-size:14px}.dlg .ins{font-size:12.5px;line-height:1.5;margin-bottom:8px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+@media (max-width:800px){.row{grid-template-columns:1fr}.dlg{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header>
+ <h1>svgdata <small id="sum"></small></h1>
+ <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button></div>
+ <div class="bar" id="bar-sagoge">
+  <label>종류 <select id="g-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
+  <label>과제 <select id="g-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
+  <label>stage <select id="g-stage"><option value="stage1">stage1</option><option value="stage2">stage2</option></select></label>
+  <label>학습에 씀 <select id="g-used"><option value="">전부</option><option value="1">쓴 것만</option><option value="0">안 쓴 것만</option></select></label>
+  <input id="g-q" type="search" placeholder="지시문 · id 검색 (Enter)">
+  <label>칸 <input id="g-n" type="number" value="60" min="10" max="500"></label>
+  <span class="count" id="g-count"></span>
+ </div>
+ <div class="bar" id="bar-sarena" hidden>
+  <label>종류 <select id="s-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
+  <label>과제 <select id="s-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
+  <input id="s-q" type="search" placeholder="지시문 · 캡션 · id 검색 (Enter)">
+  <label>id 만 <input id="s-ids" type="search" placeholder="0,12,345" style="flex:0 0 120px"></label>
+  <label><input id="s-fail" type="checkbox"> 고른 모델 중 실패 (그림 없음) 있는 문항만</label>
+  <label>칸 <input id="s-n" type="number" value="20" min="5" max="200"></label>
+  <label>그림 크기 <input id="s-cw" type="number" value="160" min="80" max="400" step="20"></label>
+  <span class="count" id="s-count"></span>
+ </div>
+ <div id="status"></div>
+</header>
+<div id="v-sagoge"><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
+<div id="v-sarena" hidden>
+ <details open><summary>비교할 모델 고르기 · 점수표 (체크한 모델의 출력이 문항마다 가로로 나옵니다)</summary>
+  <div class="runbox" id="s-runs"></div>
+  <div class="scorebox"><table class="scores" id="s-scores"></table></div>
+ </details>
+ <div class="rows" id="s-rows"></div>
+ <div class="pager"><button class="b" id="s-prev">← 이전</button><span class="count" id="s-page"></span><button class="b" id="s-next">다음 →</button></div>
+</div>
+<p class="count" style="margin-top:28px">키: <kbd>←</kbd>/<kbd>→</kbd> 페이지 · 그림을 누르면 크게 보기 + SVG 원문 · 지시문을 누르면 펼치기</p>
+</div>
+<dialog id="dlg"><div class="dlg"><div><div class="big"><img id="d-img" alt=""></div><p class="count" id="d-meta"></p></div><div><h3 id="d-title"></h3><div class="ins" id="d-ins"></div><pre id="d-pre"></pre><div class="bar" style="margin-top:8px"><button class="b" id="d-copy">SVG 복사</button><button class="b" id="d-close">닫기</button></div></div></div></dialog>
+<script>
+const $=id=>document.getElementById(id);const st={tab:"sagoge",g:{page:1},s:{page:1,runs:new Set()}};
+const api=(p,q)=>fetch(p+"?"+new URLSearchParams(q)).then(r=>r.json());
+const file=p=>"/file"+p;
+const svgUrl=s=>{if(!/xmlns=/.test(s))s=s.replace(/<svg\b/,'<svg xmlns="http://www.w3.org/2000/svg"');return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)};
+const K=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+"K":String(n);
+function setTab(t){st.tab=t;for(const x of["sagoge","sarena"]){$("t-"+x).classList.toggle("on",x===t);$("bar-"+x).hidden=x!==t;$("v-"+x).hidden=x!==t}if(t==="sagoge")loadG();else loadS()}
+$("t-sagoge").onclick=()=>setTab("sagoge");$("t-sarena").onclick=()=>setTab("sarena");
+function img(src,tag,onclick){const d=document.createElement("div");if(!src){d.className="img none";d.textContent="출력 없음";return d}
+ d.className="img";const i=document.createElement("img");i.loading="lazy";i.src=src;i.alt=tag||"";d.appendChild(i);if(tag){const t=document.createElement("span");t.className="tag";t.textContent=tag;d.appendChild(t)}if(onclick)d.onclick=onclick;return d}
+function showDlg({src,title,ins,text,meta}){$("d-img").src=src||"";$("d-title").textContent=title;$("d-ins").textContent=ins||"";$("d-pre").textContent=text||"";$("d-meta").textContent=meta||"";$("dlg").showModal()}
+$("d-close").onclick=()=>$("dlg").close();$("d-copy").onclick=()=>navigator.clipboard.writeText($("d-pre").textContent);
+/* ── SAgoge ── */
+async function loadG(){const q={bench:$("g-bench").value,task:$("g-task").value,stage:$("g-stage").value,used:$("g-used").value,q:$("g-q").value,n:$("g-n").value,page:st.g.page};
+ $("status").textContent="불러오는 중…";const r=await api("/api/sagoge",q);$("status").textContent="";const g=$("g-grid");g.innerHTML="";
+ if(r.error){g.innerHTML=`<p class="empty">${r.error}</p>`;return}
+ const m=r.meta||{};$("g-count").innerHTML=`원본 <b>${m.total?K(m.total):"?"}</b>개 중 표본 <b>${K(m.sampled||0)}</b>개 · 조건에 맞는 것 <b>${K(r.total)}</b>개`;
+ if(!r.items.length)g.innerHTML=`<p class="empty">표본이 없습니다 (build_sagoge.py 로 만들어야 합니다: ${q.bench}/${q.task}/${q.stage})</p>`;
+ for(const x of r.items){const c=document.createElement("div");c.className="card";const u=svgUrl(x.svg);
+  const open=()=>showDlg({src:u,title:x.id,ins:x.instruction,text:x.svg,meta:`SAgoge-${x.used?"train":"others"} · ${x.stage} · ${K(x.svg.length)} 글자`});
+  if(x.image){const p=document.createElement("div");p.className="pair";p.appendChild(img(file(x.image),"입력 그림",()=>showDlg({src:file(x.image),title:x.id+" · 입력 그림",ins:x.instruction,text:x.svg,meta:"img2svg 입력 (SAgoge media)"})));p.appendChild(img(u,"정답 SVG",open));c.appendChild(p)}
+  else c.appendChild(img(u,"정답 SVG",open));
+  const me=document.createElement("div");me.className="meta";me.innerHTML=`<span>${x.id.split("_").pop()}</span><span class="badge ${x.used?"":"bad"}">${x.used?"SAgoge-train":"SAgoge-others"}</span>`;c.appendChild(me);
+  const t=document.createElement("div");t.className="txt";t.textContent=x.instruction;t.onclick=()=>t.classList.toggle("open");c.appendChild(t);g.appendChild(c)}
+ const last=Math.max(1,Math.ceil(r.total/r.n));$("g-page").textContent=`${r.page} / ${last}`;$("g-prev").disabled=r.page<=1;$("g-next").disabled=r.page>=last;st.g.last=last}
+for(const id of["g-bench","g-task","g-stage","g-used","g-n"])$(id).onchange=()=>{st.g.page=1;loadG()};
+$("g-q").onkeydown=e=>{if(e.key==="Enter"){st.g.page=1;loadG()}};
+$("g-prev").onclick=()=>{st.g.page--;loadG()};$("g-next").onclick=()=>{st.g.page++;loadG()};
+/* ── SArena ── */
+const SC=["success","DINO","SSIM","LPIPS","PSNR","FID","FID-C","T2I","I2I","gen_tokens","hit_budget","svg_len","n"];
+async function loadRuns(){const bench=$("s-bench").value,task=$("s-task").value;const rs=await api("/api/runs",{bench,task});st.s.all=rs;
+ const box=$("s-runs");box.innerHTML="";const have=new Set(rs.map(r=>r.run));for(const r of[...st.s.runs])if(!have.has(r))st.s.runs.delete(r);
+ if(!st.s.runs.size)for(const d of["scaleup","v14","CTRL-S","InternSVG-ours","s8-copy","s2-icon-grid05"])if(have.has(d)&&rs.find(x=>x.run===d).images)st.s.runs.add(d);
+ for(const r of rs){if(!r.images)continue;const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=st.s.runs.has(r.run);c.onchange=()=>{c.checked?st.s.runs.add(r.run):st.s.runs.delete(r.run);drawScores();loadS()};l.appendChild(c);l.append(`${r.run} (${K(r.n_images)})`);l.title=r.note;box.appendChild(l)}
+ drawScores()}
+function drawScores(){let rs=[...(st.s.all||[])];const k=st.s.sort;if(k){const dir=st.s.sortDir;rs.sort((a,b)=>{const x=a.scores[k],y=b.scores[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*dir})}const cols=SC.filter(k=>rs.some(r=>k in r.scores));const t=$("s-scores");
+ t.innerHTML=`<tr><th>모델 (열 머리를 누르면 정렬)</th>${cols.map(c=>`<th data-k="${c}">${c}${st.s.sort===c?(st.s.sortDir>0?" ▲":" ▼"):""}</th>`).join("")}<th>출력 그림</th><th>채점</th></tr>`+rs.map(r=>`<tr class="${st.s.runs.has(r.run)?"sel":""}"><td title="${(r.note||"").replace(/"/g,"'")}">${r.run}</td>${cols.map(c=>`<td>${r.scores[c]??""}</td>`).join("")}<td class="${r.images?"":"noimg"}">${r.images?K(r.n_images):"없음"}</td><td>${(r.scored||"").slice(0,10)}</td></tr>`).join("");for(const th of t.querySelectorAll("th[data-k]"))th.onclick=()=>{const k=th.dataset.k;st.s.sortDir=st.s.sort===k?-st.s.sortDir:-1;st.s.sort=k;drawScores()}}
+async function loadS(){const bench=$("s-bench").value,task=$("s-task").value;if(!st.s.all||st.s.key!==bench+task){st.s.key=bench+task;await loadRuns()}
+ const runs=[...st.s.runs];const q={bench,task,q:$("s-q").value,ids:$("s-ids").value.replace(/\s/g,""),fail:$("s-fail").checked?"1":"0",n:$("s-n").value,page:st.s.page,runs:runs.join(",")};
+ $("status").textContent="불러오는 중…";const r=await api("/api/sarena",q);$("status").textContent="";const box=$("s-rows");box.innerHTML="";box.style.setProperty("--cw",$("s-cw").value+"px");
+ if(r.error){box.innerHTML=`<p class="empty">${r.error}</p>`;return}
+ $("s-count").innerHTML=`SArena ${bench}/${task} <b>${K(r.total)}</b>개 · 비교 모델 <b>${runs.length}</b>개`;
+ const open=(run,x,src,extra)=>async()=>{const a=await api("/api/answer",{bench,task,run,id:x.id});showDlg({src,title:`${run} · id ${x.id}`,ins:x.instruction,text:a.answer||a.error||"",meta:extra||(a.n_tokens?`${K(a.n_tokens)} 토큰${a.hit_budget?" · 상한에 닿음":""}`:"")})};
+ for(const x of r.items){const row=document.createElement("div");row.className="row";const left=document.createElement("div");
+  left.appendChild(img(file(x.gt_image),"정답",open("GT",x,file(x.gt_image),"SArena 정답 (저자 수정판 v2)")));
+  const me=document.createElement("div");me.className="meta";me.innerHTML=`<span>id ${x.id}</span><span>${task==="text2svg"?"지시문만":"그림 + 지시문"}</span>`;left.appendChild(me);
+  const t=document.createElement("div");t.className="txt";t.textContent=x.instruction;t.onclick=()=>t.classList.toggle("open");left.appendChild(t);
+  if(x.caption){const c=document.createElement("div");c.className="cap";c.textContent="캡션: "+x.caption;left.appendChild(c)}
+  row.appendChild(left);const strip=document.createElement("div");strip.className="strip";
+  for(const run of runs){const o=x.outputs[run]||{};const cell=document.createElement("div");cell.className="cell";cell.appendChild(img(o.image?file(o.image):null,null,o.image?open(run,x,file(o.image)):null));
+   const nm=document.createElement("div");nm.className="nm";nm.textContent=run+(o.n_tokens?` · ${K(o.n_tokens)}tok`:"")+(o.hit_budget?" · 상한":"");nm.title=run;cell.appendChild(nm);strip.appendChild(cell)}
+  row.appendChild(strip);box.appendChild(row)}
+ if(!r.items.length)box.innerHTML=`<p class="empty">문항이 없습니다</p>`;
+ const last=Math.max(1,Math.ceil(r.total/r.n));$("s-page").textContent=`${r.page} / ${last}`;$("s-prev").disabled=r.page<=1;$("s-next").disabled=r.page>=last;st.s.last=last}
+for(const id of["s-bench","s-task"])$(id).onchange=()=>{st.s.page=1;st.s.all=null;st.s.runs.clear();loadS()};
+for(const id of["s-fail","s-n","s-cw"])$(id).onchange=()=>{st.s.page=1;loadS()};
+for(const id of["s-q","s-ids"])$(id).onkeydown=e=>{if(e.key==="Enter"){st.s.page=1;loadS()}};
+$("s-prev").onclick=()=>{st.s.page--;loadS()};$("s-next").onclick=()=>{st.s.page++;loadS()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||$("dlg").open)return;const k=st.tab==="sagoge"?st.g:st.s;const f=st.tab==="sagoge"?loadG:loadS;
+ if(e.key==="ArrowRight"&&k.page<(k.last||1)){k.page++;f()}if(e.key==="ArrowLeft"&&k.page>1){k.page--;f()}});
+api("/api/summary",{}).then(s=>{const a=Object.values(s.sagoge).reduce((t,x)=>t+(x.total||0),0);$("sum").textContent=`SAgoge 원본 ${K(a)}개 (표본 ${Object.keys(s.sagoge).length}묶음) · SArena 아이콘 ${K(s.sarena["icon/text2svg"].n)} · 일러스트 ${K(s.sarena["illustration/text2svg"].n)}`});
+loadG();
+</script></body></html>
