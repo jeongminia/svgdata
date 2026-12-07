@@ -1,34 +1,56 @@
-# svgdata — 데이터 · 벤치마크 보기 대시보드
+# svgdata
 
-SAgoge 학습 데이터와 SArena 벤치마크 (정답 + 모델 출력) 를 브라우저에서 눈으로 확인한다. 표준 라이브러리만 쓴다 (설치 없음).
+SAgoge 학습 데이터와 SArena 벤치마크를 브라우저에서 눈으로 확인하는 대시보드입니다.
 
-## 실행
+## Quick Start
+
+서버에서 실행합니다. 파이썬 표준 라이브러리만 쓰므로 설치할 것이 없습니다.
 
 ```bash
-bash run.sh                 # 서버 띄우기 (포트 8790, 127.0.0.1 만)
-# 노트북에서
-ssh -L 8790:localhost:8790 <서버>   →  http://localhost:8790
+bash run.sh
 ```
 
-끌 때는 `kill $(cut -d' ' -f2 data/server.pid)`.
+노트북에서 포트를 연결한 뒤 http://localhost:8790 을 엽니다.
 
-## 화면
+```bash
+ssh -L 8790:localhost:8790 <서버>
+```
 
-- **SAgoge 학습 데이터**: 종류 (아이콘 · 일러스트) × 과제 (text2svg · img2svg) × stage. img2svg 는 입력 그림과 정답 SVG 를 나란히 보여 준다. 학습에 쓴 문항 (s2_icon · s8_copy 50K) 은 SAgoge-train, 나머지는 SAgoge-others 로 표시한다.
-- **SArena 벤치마크 · 모델 출력**: 문항마다 정답 그림 · 지시문 · 캡션, 그리고 체크한 모델들의 출력 그림을 가로로 나열한다. 점수표는 eval_runs/*/<종류>/result.json 에서 읽고, 열 머리를 누르면 정렬된다. "실패 있는 문항만" 으로 출력 그림이 없는 문항을 모아 본다. 그림을 누르면 크게 보기 + SVG 원문 (plan 포함).
+## Views
 
-## 데이터
+| 탭 | 보여 주는 것 | 기능 |
+|---|---|---|
+| SAgoge | 지시문, 정답 SVG, 입력 그림 (img2svg) | 종류 · 과제 · stage 선택, 지시문 검색 |
+| SArena | 정답 그림, 지시문, 모델별 출력, 점수표 | 모델 비교, 점수 정렬, 실패 문항만 보기 |
 
-- `data/` → `/DATA/jeongmin/svg/data/svgdata_dash` (심볼릭 링크, git 제외). `build_sagoge.py` 가 SAgoge 원본에서 묶음마다 3K 를 고정 씨앗 (seed 0) 으로 뽑아 둔 것.
-  - 다시 뽑기: `python3 build_sagoge.py --bench icon --task text2svg --stage stage1 --n 3000`
-- SArena 는 저자 수정판 `/DATA/jeongmin/svg/data/SArena_v2/zip` 을 읽는다. 일러스트 text2svg 정답은 `text2svg_references/` (img2svg 그림과 다른 384개를 바로잡은 것).
-- 모델 출력은 `/DATA/jeongmin/svg/eval_runs/<이름>/<종류>/<과제>/images/{id}.png`. result.json 에 `dirs` 가 있으면 그 폴더를 쓴다 (CTRL-S 는 outputs/ctrls_eval 아래).
+두 탭 모두 그림을 누르면 크게 보기와 SVG 원문이 열립니다.
 
-## 파일
+## Data
 
-| 파일 | 하는 일 |
-|---|---|
-| `server.py` | HTTP 서버: 화면 · API · /DATA 아래 그림 파일 |
-| `web/index.html` | 화면 하나 (탭 두 개) |
-| `build_sagoge.py` | SAgoge 표본 뽑기 (한 번) |
-| `run.sh` | 서버 띄우기 |
+| 데이터 | 개수 | 경로 (`/DATA/jeongmin/svg/` 아래) |
+|---|---|---|
+| SAgoge 표본 | 묶음 6개 × 3K | `data/svgdata_dash` |
+| SArena 아이콘 | 과제마다 6.0K | `data/SArena_v2/zip/Icon/generation` |
+| SArena 일러스트 | 과제마다 2.0K | `data/SArena_v2/zip/illustration` |
+| 모델 출력 · 점수 | 실험마다 다름 | `eval_runs` |
+
+- SArena 는 저자 수정판을 씁니다. 일러스트 text2svg 의 정답은 `text2svg_references` 에서 읽습니다.
+- `SAgoge-train` 표시는 아이콘 text2svg 의 s2-icon · s8-copy 학습 문항만 기준으로 합니다. 다른 묶음은 학습에 쓴 문항도 `SAgoge-others` 로 나옵니다.
+
+## Rebuild Samples
+
+표본을 다시 뽑을 때만 실행하고, 끝나면 서버를 다시 띄웁니다.
+
+```bash
+python3 build_sagoge.py --bench icon --task text2svg --stage stage1 --n 3000
+```
+
+## Structure
+
+```
+server.py         화면과 API 를 제공하는 서버
+web/index.html    대시보드 화면
+build_sagoge.py   SAgoge 표본 뽑기
+run.sh            서버 실행 · 재시작
+data/             표본과 로그 (/DATA 링크, git 제외)
+```
