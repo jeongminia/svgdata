@@ -1,6 +1,6 @@
 # svgdata
 
-SAgoge 학습 데이터와 SArena 벤치마크를 브라우저에서 눈으로 확인하는 대시보드입니다.
+SAgoge 학습 데이터와 SArena 벤치마크를 브라우저에서 눈으로 확인하고, 실험에 쓸 데이터를 고르는 대시보드입니다.
 
 ## Quick Start
 
@@ -22,8 +22,16 @@ ssh -L 8790:localhost:8790 <서버>
 |---|---|---|
 | SAgoge | 지시문, 정답 SVG, 입력 그림 (img2svg) | 종류 · 과제 · stage 선택, 지시문 검색 |
 | SArena | 정답 그림, 지시문, 모델별 출력, 점수표 | 모델 비교, 점수 정렬, 실패 문항만 보기 |
+| 실험 데이터 고르기 | SAgoge 표본, 이름 붙인 그룹 | 조건으로 거르기, 카드를 눌러 담기, jsonl 로 저장 |
 
-두 탭 모두 그림을 누르면 크게 보기와 SVG 원문이 열립니다.
+보기 탭에서는 그림을, 고르기 탭에서는 "크게" 를 누르면 큰 그림과 SVG 원문이 열립니다.
+
+## Data Selection
+
+1. 그룹을 만들고 카드를 눌러 담습니다. Shift 를 누른 채 누르면 범위로 담깁니다. 고른 것은 바로 저장됩니다.
+2. "고른 것 저장 (jsonl)" 을 누르면 `data/select/<그룹 이름>_<번호>.jsonl` 이 만들어집니다.
+
+한 줄에 `group, id, task, stage, line, split, n_el, instruction, image, svg` 가 들어갑니다. `id` 는 `drawing_svg` 의 학습 데이터와 같은 규칙입니다. SArena 는 평가 전용이라 고를 수 없습니다.
 
 ## Data
 
@@ -56,13 +64,14 @@ server/           화면과 API 를 제공하는 서버
   sagoge.py         SAgoge 표본 읽기
   sarena.py         SArena 문항 읽기
   runs.py           모델 출력 · 점수 읽기
+  select.py         고른 그룹 기록 · 저장
 web/              브라우저 화면
   index.html        화면 틀
   css/              모양
-  js/               공통 · SAgoge 탭 · SArena 탭 · 시작
+  js/               공통 · 탭별 화면 · 시작
 preprocess/       미리 한 번 실행하는 작업
   sample_sagoge.py  SAgoge 표본 뽑기
   mark_used.py      학습에 쓴 문항 표시
 common/           함께 쓰는 경로 · 파일 읽기
-data/             표본과 로그 (/DATA 링크, git 제외)
+data/             표본 · 고른 기록 · 로그 (/DATA 링크, git 제외)
 ```
