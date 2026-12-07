@@ -23,6 +23,7 @@ ssh -L 8790:localhost:8790 <서버>
 | SAgoge | 지시문, 정답 SVG, 입력 그림 (img2svg) | 종류 · 과제 · stage 선택, 지시문 검색 |
 | SArena | 정답 그림, 지시문, 모델별 출력, 점수표 | 모델 비교, 점수 정렬, 실패 문항만 보기 |
 | 실험 데이터 고르기 | SAgoge 표본, 이름 붙인 그룹 | 조건으로 거르기, 카드를 눌러 담기, jsonl 로 저장 |
+| 겹친 데이터 | SAgoge 와 SArena 에 같이 들어 있는 그림을 나란히 | 종류 · 겹친 방식별 개수, 학습에 쓴 것만 보기 |
 
 보기 탭에서는 그림을, 고르기 탭에서는 "크게" 를 누르면 큰 그림과 SVG 원문이 열립니다.
 
@@ -44,7 +45,7 @@ ssh -L 8790:localhost:8790 <서버>
 
 - SArena 는 저자 수정판을 씁니다. 일러스트 text2svg 의 정답은 `text2svg_references` 에서 읽습니다.
 - `SAgoge-train` 은 이 서버의 학습 · 검증 목록에 한 번이라도 들어간 SVG 이고, 나머지가 `SAgoge-others` 입니다. 과제가 달라도 SVG 가 같으면 학습에 쓴 것으로 봅니다.
-- scaleup 의 학습 목록은 다른 서버에 있어 이 표시에 들어 있지 않습니다.
+- 이 표시에는 scaleup 의 학습 목록이 들어 있지 않습니다. 겹친 데이터 탭에는 들어 있습니다.
 
 ## Rebuild Samples
 
@@ -54,6 +55,23 @@ ssh -L 8790:localhost:8790 <서버>
 python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1
 python3 -m preprocess.mark_used    # 학습에 쓴 문항 표시
 ```
+
+## Rebuild Overlap
+
+겹친 데이터 탭의 파일을 다시 만들 때만 실행합니다. `overlap_near` 부터는 cairosvg · torch 가 있는 환경이 필요합니다.
+
+```bash
+python3 -m preprocess.overlap && python3 -m preprocess.overlap_report
+for s in render text search report; do python -m preprocess.overlap_near $s; done
+python -m preprocess.overlap_model scaleup <scaleup 학습 id 목록>
+python -m preprocess.overlap_dash
+```
+
+| 겹친 방식 | 기준 |
+|---|---|
+| 파일 · SVG 글자가 같음 | PNG 파일이 같거나, 공백을 정리한 SVG 글자가 같음 |
+| 그리면 같음 | 글자는 다르지만 224px 로 그리면 다른 픽셀 1% 이하 · 평균 색 차이 1 이하 |
+| 편집 · 이해 데이터에만 있음 | SAgoge 생성 데이터에는 없고 편집 · 이해 데이터에 정답 SVG 가 그대로 있음 |
 
 ## Structure
 
@@ -65,6 +83,7 @@ server/           화면과 API 를 제공하는 서버
   sarena.py         SArena 문항 읽기
   runs.py           모델 출력 · 점수 읽기
   select.py         고른 그룹 기록 · 저장
+  overlap.py        겹친 그림 읽기 · 분류
 web/              브라우저 화면
   index.html        화면 틀
   css/              모양
@@ -77,6 +96,7 @@ preprocess/       미리 한 번 실행하는 작업
   overlap_sheet.py  겹친 일러스트를 그림으로 모으기
   overlap_near.py   글자가 달라도 그리면 같은 문항 찾기 (render → text → search → report)
   overlap_model.py  모델 하나의 학습 목록에 들어간 SArena 그림 세기 · 나란히 그리기
+  overlap_dash.py   겹친 데이터 탭에 쓸 파일 만들기
 common/           함께 쓰는 경로 · 파일 읽기
 data/             표본 · 고른 기록 · 로그 (/DATA 링크, git 제외)
 ```
