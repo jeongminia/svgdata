@@ -16,7 +16,7 @@ from preprocess.sample_sagoge import RAW
 
 ID = re.compile(rb"(icon|illustration)/(text2svg|img2svg)_(stage[12])_(\d+)")
 EDIT_ID = re.compile(rb'"id": "illuedit/\w+/(text2svg|img2svg)_(stage[12])_(\d+)')
-SKIP = ("/SAgoge/", "/SArena", "/svgdata_dash/", "/sagoge_edit", "/sarena_edit", "/cand/")          # 원본 · 벤치마크 · 후보 · 편집 전용
+SKIP = ("/SAgoge/", "/SArena", "/svgdata_dash", "/sagoge_edit", "/sarena_edit", "/cand/")          # 원본 · 벤치마크 · 후보 · 편집 전용
 
 
 def md5(svg): return hashlib.md5(svg.encode()).hexdigest()

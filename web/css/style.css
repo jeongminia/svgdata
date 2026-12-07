@@ -14,7 +14,7 @@ button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:var
 button.b:disabled{opacity:.4;cursor:default}
 .count{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}.count b{color:var(--acc)}
 #status{font-size:12.5px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(44px,calc((100% - (var(--cols,10) - 1)*8px)/var(--cols,10) - .1px)),1fr));gap:8px;margin-top:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px;display:grid;gap:5px;min-width:0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .img{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;cursor:zoom-in}
@@ -51,5 +51,11 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 .selbar{display:grid;gap:8px}button.b.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}#p-msg{overflow-wrap:anywhere}
 .card.pick{position:relative;border-width:2px;cursor:pointer;user-select:none;align-content:start}.card.pick .img{cursor:pointer}.card.pick .txt{cursor:pointer}
 .card.pick:focus-visible{outline:2px solid var(--fg);outline-offset:2px}.card.picked{border-color:var(--acc);background:var(--sel)}
-.tick{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
-.card.picked .tick{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}.zoom{position:absolute;top:12px;right:12px;padding:1px 7px!important;font-size:11.5px!important}
+.tick{position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
+.card.picked .tick{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}.zoom{position:absolute;top:8px;right:8px;padding:1px 7px!important;font-size:11.5px!important}
+.grid .card{padding:5px;gap:3px;align-content:start}.grid .meta{font-size:10px;gap:0 6px}.grid .txt{font-size:11.5px;line-height:1.35;-webkit-line-clamp:2}
+@media (hover:hover){.zoom{opacity:0}.card.pick:hover .zoom,.zoom:focus-visible{opacity:1}}
+#v-select{user-select:none;min-height:60vh}.dragging,.dragging *{cursor:crosshair!important;user-select:none}
+.marquee{position:absolute;z-index:4;pointer-events:none;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.card.will-add{border-color:var(--acc);background:var(--sel)}.card.will-del{border-color:var(--bad);background:var(--panel);opacity:.6}
+@media (hover:hover){.grid .tag,.card:not(.picked) .tick{opacity:0}.grid .card:hover .tag,.card.pick:hover .tick,.card.pick:focus-visible .tick{opacity:1}}

@@ -19,7 +19,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from common.paths import ALLOW, MEDIA, WEB
 from server import select
 from server.runs import answers, runs
-from server.sagoge import sagoge
+from server.sagoge import by_id, sagoge
 from server.sarena import sarena
 
 
@@ -136,5 +136,6 @@ class H(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=8790); ap.add_argument("--host", default="127.0.0.1"); a = ap.parse_args()
+    print(f"표본 {len(by_id())}개 읽음", file=sys.stderr)          # 미리 읽어 두어 첫 화면이 기다리지 않게
     print(f"http://{a.host}:{a.port}  (노트북: ssh -L {a.port}:localhost:{a.port} 서버)", file=sys.stderr)
     ThreadingHTTPServer((a.host, a.port), H).serve_forever()

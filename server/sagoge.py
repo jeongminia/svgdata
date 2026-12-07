@@ -6,6 +6,7 @@ from common.paths import DATA
 
 ELEMENT = re.compile(r"<(?:path|rect|circle|ellipse|line|polyline|polygon|text|image|use)\b")          # 그리는 요소
 
+
 @functools.lru_cache(None)
 def sagoge(bench, task, stage):
     p = f"{DATA}/sagoge_{bench}_{task}_{stage}.jsonl"

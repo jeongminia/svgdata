@@ -1,6 +1,6 @@
 """SAgoge 원본에서 보기용 표본을 뽑는다 (한 번만 실행).
 
-  python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1 --n 3000
+  python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1
 
 출력: data/sagoge_{bench}_{task}_{stage}.jsonl (data → /DATA/jeongmin/svg/data/svgdata_dash)
 한 줄: {id, bench, task, stage, line, instruction, svg, image, used}
@@ -35,7 +35,7 @@ def sample(bench, task, stage, n, seed):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--bench"); ap.add_argument("--task"); ap.add_argument("--stage")
-    ap.add_argument("--n", type=int, default=3000); ap.add_argument("--seed", type=int, default=0); a = ap.parse_args()
+    ap.add_argument("--n", type=int, default=30000); ap.add_argument("--seed", type=int, default=0); a = ap.parse_args()
     keep, total = sample(a.bench, a.task, a.stage, a.n, a.seed); tid = f"{a.bench}/{a.task}"
     os.makedirs(OUT, exist_ok=True); out = f"{OUT}/sagoge_{a.bench}_{a.task}_{a.stage}.jsonl"; n_img = 0
     with open(out, "w") as f:

@@ -1,7 +1,7 @@
 """데이터 · 화면 경로를 한곳에 모은다."""
 import os
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WEB = f"{HERE}/web"; DATA = f"{HERE}/data"
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WEB = f"{HERE}/web"; DATA = os.environ.get("SVGDATA_DATA", f"{HERE}/data")
 SELECT = os.environ.get("SVGDATA_SELECT", f"{DATA}/select")          # 고른 기록과 저장한 jsonl
 SVG = "/DATA/jeongmin/svg"
 SAGOGE = f"{SVG}/data/SAgoge"; MEDIA = f"{SAGOGE}/media/media"
