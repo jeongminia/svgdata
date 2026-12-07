@@ -1,13 +1,17 @@
 """SAgoge 원본에서 보기용 표본을 뽑는다 (한 번만 실행).
 
+  python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1 --n 3000
+
 출력: data/sagoge_{bench}_{task}_{stage}.jsonl (data → /DATA/jeongmin/svg/data/svgdata_dash)
 한 줄: {id, bench, task, stage, line, instruction, svg, image, used}
 id 는 mysvg sagoge.py 규칙 그대로 {task}_{stage}_{줄번호} (예: icon/text2svg_stage1_1088304).
 used = 이미 학습에 쓴 문항 (s2_icon · s8_copy 50K 묶음).
 """
-import argparse, json, os, random, re, sys
+import argparse, json, os, random, sys
 
-ROOT = "/DATA/jeongmin/svg/data/SAgoge"
+from common.io import instruction_of
+from common.paths import DATA as OUT, SAGOGE as ROOT
+
 RAW = {("icon", "text2svg", "stage1"): "stage1/icon/generation/text2svg/text2svg_alpaca.jsonl",
        ("icon", "text2svg", "stage2"): "stage2/icon/generation/text2svg/text2svg_alpaca.jsonl",
        ("icon", "img2svg", "stage1"): "stage1/icon/generation/img2svg/img2svg_alpaca.jsonl",
@@ -16,13 +20,6 @@ RAW = {("icon", "text2svg", "stage1"): "stage1/icon/generation/text2svg/text2svg
        ("illustration", "img2svg", "stage2"): "stage2/illustration/img2svg/img2svg_alpaca.jsonl"}
 USED = ["/DATA/jeongmin/svg/data/s2_icon/grid05/train.jsonl", "/DATA/jeongmin/svg/data/s2_icon/grid05/val.jsonl",
         "/DATA/jeongmin/svg/data/s8_copy/conv/grid05/train.jsonl", "/DATA/jeongmin/svg/data/s8_copy/conv/grid05/val.jsonl"]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-
-
-def instruction_of(raw):
-    t = raw["instruction"].replace("<image>", "")
-    m = re.search(r"Instruction:\s*(.*)", t, re.S)
-    return (m.group(1) if m else t).strip()
 
 
 def used_ids():
@@ -55,7 +52,7 @@ def main():
         for i, l in keep:
             raw = json.loads(l); imgs = raw.get("images") or []; iid = f"{tid}_{a.stage}_{i}"
             img = f"{a.stage}/{imgs[0]}" if imgs else None; n_img += bool(img)
-            f.write(json.dumps({"id": iid, "bench": a.bench, "task": a.task, "stage": a.stage, "line": i, "instruction": instruction_of(raw),
+            f.write(json.dumps({"id": iid, "bench": a.bench, "task": a.task, "stage": a.stage, "line": i, "instruction": instruction_of(raw["instruction"]),
                                 "svg": raw["output"], "image": img, "used": iid in used}, ensure_ascii=False) + "\n")
     json.dump({"total": total, "sampled": len(keep), "with_image": n_img, "seed": a.seed},
               open(out.replace(".jsonl", ".meta.json"), "w"), indent=1)

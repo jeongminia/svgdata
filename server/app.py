@@ -1,89 +1,23 @@
 """데이터 · 벤치마크 보기 대시보드 서버 (표준 라이브러리만 씀).
 
-  python3 server.py --port 8790
+  python3 -m server.app --port 8790
   노트북에서: ssh -L 8790:localhost:8790 <서버>  →  http://localhost:8790
 
 제공하는 것
-  /                          web/index.html
-  /api/sagoge?bench&task&stage&page&n&q&used   SAgoge 표본 (build_sagoge.py 가 만든 data/*.jsonl)
+  /                          web/index.html (/css · /js 도 web 아래에서)
+  /api/sagoge?bench&task&stage&page&n&q&used   SAgoge 표본 (preprocess/sample_sagoge.py 가 만든 data/*.jsonl)
   /api/sarena?bench&task&page&n&q&runs&ids     SArena 문항 (정답 그림 · 지시문 · 캡션) + 고른 모델들의 출력
   /api/runs?bench&task                        그 과제에 출력 그림이 있는 모델 목록과 점수
   /api/answer?bench&task&run&id               모델 출력 원문 (plan + svg) 과 토큰 수
   /file/<절대 경로>                             /DATA 아래 허용된 폴더의 그림 · svg 파일
 """
-import argparse, functools, json, os, re, sys, threading, urllib.parse
+import argparse, json, os, sys, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-HERE = os.path.dirname(os.path.abspath(__file__)); WEB = f"{HERE}/web"; DATA = f"{HERE}/data"
-SARENA = "/DATA/jeongmin/svg/data/SArena_v2/zip"          # 저자 수정판 (11/07). 일러스트 text2svg 정답은 text2svg_references/
-MEDIA = "/DATA/jeongmin/svg/data/SAgoge/media/media"
-EVAL = "/DATA/jeongmin/svg/eval_runs"
-ALLOW = ["/DATA/jeongmin/svg/data/SArena_v2", "/DATA/jeongmin/svg/data/SAgoge/media", EVAL, "/DATA/jeongmin/svg/outputs"]
-BENCH_DIR = {"icon": f"{SARENA}/Icon/generation", "illustration": f"{SARENA}/illustration"}
-_lock = threading.Lock()
-
-
-def jsonl(path):
-    with open(path) as f:
-        return [json.loads(l) for l in f]
-
-
-def instruction_of(text):
-    m = re.search(r"Instruction:\s*(.*)", text.replace("<image>", ""), re.S)
-    return (m.group(1) if m else text).strip()
-
-
-@functools.lru_cache(None)
-def sagoge(bench, task, stage):
-    p = f"{DATA}/sagoge_{bench}_{task}_{stage}.jsonl"
-    if not os.path.exists(p): return [], {}
-    meta = {}; mp = p.replace(".jsonl", ".meta.json")
-    if os.path.exists(mp): meta = json.load(open(mp))
-    return jsonl(p), meta
-
-
-@functools.lru_cache(None)
-def sarena(bench, task):
-    """SArena 문항: id, 지시문, 정답 그림 · svg 경로, 캡션."""
-    d = BENCH_DIR[bench]
-    if bench == "illustration" and task == "text2svg": gt = f"{d}/text2svg_references"      # 384개가 img2svg 그림과 다름 → 수정판 기준 그림
-    else: gt = d
-    cap = {}
-    cp = f"{gt}/caption.jsonl"
-    if os.path.exists(cp):
-        for r in jsonl(cp): cap[os.path.splitext(r["image"])[0]] = " ".join(c.get("generated_text", "").strip() for c in r.get("caption", []))
-    items = []
-    for r in jsonl(f"{d}/{task}.jsonl"):
-        i = str(r["id"])
-        items.append({"id": i, "instruction": instruction_of(r["conversations"][0]["value"]), "gt_svg_text": r["conversations"][1]["value"],
-                      "gt_image": f"{gt}/images/{i}.png", "gt_svg": f"{gt}/svg/{i}.svg", "caption": cap.get(i, "")})
-    return items
-
-
-@functools.lru_cache(None)
-def runs(bench, task):
-    """eval_runs/<run>/<bench>/result.json 을 읽어, 이 과제의 출력 폴더와 점수를 모은다."""
-    out = []
-    for run in sorted(os.listdir(EVAL)):
-        rp = f"{EVAL}/{run}/{bench}/result.json"; mp = f"{EVAL}/{run}/{bench}/meta.json"
-        res = json.load(open(rp)) if os.path.exists(rp) else {}
-        meta = json.load(open(mp)) if os.path.exists(mp) else {}
-        d = (res.get("dirs") or {}).get(task) or f"{EVAL}/{run}/{bench}/{task}"
-        has_img = os.path.isdir(f"{d}/images"); sc = res.get(task) or {}
-        if isinstance(sc.get("official"), dict): sc = {**{k: v for k, v in sc.items() if not isinstance(v, dict)}, **sc["official"]}
-        if not has_img and not sc: continue
-        out.append({"run": run, "dir": d, "images": has_img, "n_images": len(os.listdir(f"{d}/images")) if has_img else 0,
-                    "scores": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in sc.items()},
-                    "note": res.get("note") or meta.get("note") or "", "decoding": res.get("decoding") or meta.get("decoding") or "",
-                    "source": res.get("source", "ours"), "scored": res.get("scored", "")})
-    return out
-
-
-@functools.lru_cache(None)
-def answers(run_dir):
-    p = f"{run_dir}/output.jsonl"
-    if not os.path.exists(p): return {}
-    return {str(r["id"]): r for r in jsonl(p)}
+from common.paths import ALLOW, MEDIA, WEB
+from server.runs import answers, runs
+from server.sagoge import sagoge
+from server.sarena import sarena
 
 
 def page(items, q, p, n):
@@ -106,6 +40,7 @@ class H(SimpleHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         try:
             if u.path == "/" or u.path == "/index.html": return self.serve_file(f"{WEB}/index.html")
+            if u.path.startswith(("/css/", "/js/")): return self.serve_file(WEB + u.path)
             if u.path.startswith("/file/"): return self.serve_file("/" + urllib.parse.unquote(u.path[6:]).lstrip("/"))
             if u.path == "/api/sagoge": return self.api_sagoge(q)
             if u.path == "/api/sarena": return self.api_sarena(q)
@@ -121,10 +56,10 @@ class H(SimpleHTTPRequestHandler):
         if not (path.startswith(WEB + "/") or any(path.startswith(a + "/") for a in ALLOW)) or not os.path.isfile(path):
             return self.send_json({"error": "열 수 없는 파일"}, 404)
         ext = os.path.splitext(path)[1].lower()
-        ct = {".png": "image/png", ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".jpg": "image/jpeg", ".json": "application/json"}.get(ext, "application/octet-stream")
+        ct = {".png": "image/png", ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".webp": "image/webp", ".jpg": "image/jpeg", ".json": "application/json"}.get(ext, "application/octet-stream")
         with open(path, "rb") as f: b = f.read()
         self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store" if ext == ".html" else "max-age=3600"); self.end_headers(); self.wfile.write(b)
+        self.send_header("Cache-Control", "no-store" if ext in (".html", ".css", ".js") else "max-age=3600"); self.end_headers(); self.wfile.write(b)
 
     def api_sagoge(self, q):
         bench, task, stage = q.get("bench", "icon"), q.get("task", "text2svg"), q.get("stage", "stage1")
