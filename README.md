@@ -28,7 +28,7 @@ ssh -L 8790:localhost:8790 <서버>
 
 ## Data Selection
 
-1. 그룹을 만들고 카드를 눌러 담습니다. Shift 를 누른 채 누르면 범위로 담깁니다. 고른 것은 바로 저장됩니다.
+1. 그룹을 만들고 카드를 눌러 담습니다. 마우스로 끌면 사각형에 닿은 카드가 한꺼번에 담기고, 이미 고른 카드에서 끌기 시작하면 빠집니다. 고른 것은 바로 저장됩니다.
 2. "고른 것 저장 (jsonl)" 을 누르면 `data/select/<그룹 이름>_<번호>.jsonl` 이 만들어집니다.
 
 한 줄에 `group, id, task, stage, line, split, n_el, instruction, image, svg` 가 들어갑니다. `id` 는 `drawing_svg` 의 학습 데이터와 같은 규칙입니다. SArena 는 평가 전용이라 고를 수 없습니다.
@@ -37,7 +37,7 @@ ssh -L 8790:localhost:8790 <서버>
 
 | 데이터 | 개수 | 경로 (`/DATA/jeongmin/svg/` 아래) |
 |---|---|---|
-| SAgoge 표본 | 묶음 6개 × 3K | `data/svgdata_dash` |
+| SAgoge 표본 | 묶음 6개 × 30K | `data/svgdata_dash` |
 | SArena 아이콘 | 과제마다 6.0K | `data/SArena_v2/zip/Icon/generation` |
 | SArena 일러스트 | 과제마다 2.0K | `data/SArena_v2/zip/illustration` |
 | 모델 출력 · 점수 | 실험마다 다름 | `eval_runs` |
@@ -51,7 +51,7 @@ ssh -L 8790:localhost:8790 <서버>
 표본을 다시 뽑을 때만 실행하고, 끝나면 서버를 다시 띄웁니다.
 
 ```bash
-python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1 --n 3000
+python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1
 python3 -m preprocess.mark_used    # 학습에 쓴 문항 표시
 ```
 
