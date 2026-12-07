@@ -43,20 +43,27 @@ $("p-rename").onclick=attempt(async()=>{const name=prompt("새 이름",cur().nam
 $("p-delete").onclick=attempt(async()=>{const g=cur();if(!confirm(`그룹 "${g.name}" (${g.n}개) 을 지울까요?`))return;await post("/api/groups/delete",{gid:g.gid});say(`그룹 "${g.name}" 을 지웠습니다.`);useGroup(0)});
 $("p-addall").onclick=()=>setPicks(st.p.items.map(x=>x.id),true);$("p-delall").onclick=()=>setPicks(st.p.items.map(x=>x.id),false);
 $("p-save").onclick=attempt(async()=>{const r=await post("/api/groups/save",{gid:st.p.gid});say(`${r.n}개를 서버에 저장했습니다: ${r.path}`)});
-/* 끌어서 여러 개 고르기: 사각형에 닿은 카드. 빈 카드 · 빈 곳에서 시작하면 담기, 고른 카드에서 시작하면 빼기 */
-let drag=null,swallow=false;const view=$("v-select"),cards=()=>[...$("p-grid").querySelectorAll(".card")];
+/* 끌어서 여러 개 고르기: 사각형에 닿은 카드를 담는다. Alt 를 누르고 끌면 뺀다. 화면 어디서 시작해도 되고, 터치는 길게 누른 뒤 끈다 */
+let drag=null,swallow=false;
 function drawDrag(){const d=drag,x=d.cx+scrollX,y=d.cy+scrollY,l=Math.min(x,d.x),t=Math.min(y,d.y),r=Math.max(x,d.x),b=Math.max(y,d.y);
  Object.assign(d.box.style,{left:l+"px",top:t+"px",width:r-l+"px",height:b-t+"px"});
- d.hit=[];d.rects.forEach(([c,q],i)=>{const h=q.l<r&&q.r>l&&q.t<b&&q.b>t;if(h)d.hit.push(i);c.classList.toggle(d.on?"will-add":"will-del",h)})}
+ d.hit=[];d.rects.forEach(([c,q],i)=>{const h=q.l<r&&q.r>l&&q.t<b&&q.b>t;if(h)d.hit.push(i);c.classList.toggle(d.on?"will-add":"will-del",h)});say(`${d.hit.length}개 ${d.on?"담는":"빼는"} 중…`)}
+function startDrag(){const d=drag;d.rects=[...$("p-grid").querySelectorAll(".card")].map(c=>{const r=c.getBoundingClientRect();return[c,{l:r.left+scrollX,r:r.right+scrollX,t:r.top+scrollY,b:r.bottom+scrollY}]});
+ d.box=document.createElement("div");d.box.className="marquee"+(d.on?"":" del");document.body.append(d.box);document.body.classList.add("dragging");swallow=true;drawDrag();requestAnimationFrame(scrollDrag)}
 function scrollDrag(){if(!drag||!drag.box)return;const top=document.querySelector("header").getBoundingClientRect().bottom,e=40,v=drag.cy<top+e?-14:drag.cy>innerHeight-e?14:0;if(v){scrollBy(0,v);drawDrag()}requestAnimationFrame(scrollDrag)}
-function endDrag(apply){const d=drag;drag=null;if(!d||!d.box)return;d.box.remove();document.body.classList.remove("dragging");for(const [c] of d.rects)c.classList.remove("will-add","will-del");
- if(apply&&d.items===st.p.items)setPicks(d.hit.map(i=>d.items[i].id),d.on)}
-view.addEventListener("pointerdown",e=>{swallow=false;if(e.button||e.pointerType==="touch"||e.shiftKey||e.target.closest("button"))return;const c=e.target.closest(".card");
- drag={x:e.pageX,y:e.pageY,cx:e.clientX,cy:e.clientY,on:!(c&&c.classList.contains("picked")),items:st.p.items,box:null,hit:[]}});
-addEventListener("pointermove",e=>{if(!drag)return;if(!(e.buttons&1))return endDrag(false);drag.cx=e.clientX;drag.cy=e.clientY;
- if(!drag.box){if(Math.hypot(e.pageX-drag.x,e.pageY-drag.y)<6)return;drag.rects=cards().map(c=>{const r=c.getBoundingClientRect();return[c,{l:r.left+scrollX,r:r.right+scrollX,t:r.top+scrollY,b:r.bottom+scrollY}]});
-  drag.box=document.createElement("div");drag.box.className="marquee";document.body.append(drag.box);document.body.classList.add("dragging");swallow=true;requestAnimationFrame(scrollDrag)}
+function endDrag(apply){const d=drag;drag=null;if(!d)return;clearTimeout(d.timer);if(!d.box)return;d.box.remove();document.body.classList.remove("dragging");for(const [c] of d.rects)c.classList.remove("will-add","will-del");
+ say(apply?`${d.on?"새로 담을":"뺄"} 것이 없습니다.`:"끌기를 취소했습니다.");if(apply&&d.items===st.p.items)setPicks(d.hit.map(i=>d.items[i].id),d.on)}
+addEventListener("pointerdown",e=>{swallow=false;endDrag(false);if(st.tab!=="select"||e.button||!e.isPrimary||e.shiftKey||$("dlg").open||e.target.closest("header,button,input,select,a,dialog")||e.clientX>=document.documentElement.clientWidth)return;
+ drag={id:e.pointerId,touch:e.pointerType!=="mouse",x:e.pageX,y:e.pageY,cx:e.clientX,cy:e.clientY,on:!e.altKey,items:st.p.items,box:null,hit:[]};
+ if(drag.touch)drag.timer=setTimeout(()=>{if(drag&&!drag.box)startDrag()},350)});
+/* 글자 선택과 그림 끌기를 브라우저가 가로채지 않게 한다 */
+addEventListener("mousedown",e=>{if(!drag||drag.touch)return;e.preventDefault();document.activeElement?.blur();e.target.closest?.(".card")?.focus({preventScroll:true})});
+addEventListener("dragstart",e=>{if(st.tab==="select")e.preventDefault()});
+addEventListener("contextmenu",e=>{if(drag&&drag.touch)e.preventDefault()});
+addEventListener("touchmove",e=>{if(drag&&drag.box)e.preventDefault()},{passive:false});
+addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;drag.cx=e.clientX;drag.cy=e.clientY;
+ if(!drag.box){const far=Math.hypot(e.pageX-drag.x,e.pageY-drag.y);if(drag.touch){if(far>10)endDrag(false);return}if(far<6)return;startDrag();try{document.documentElement.setPointerCapture(e.pointerId)}catch{}}
  drawDrag()});
-addEventListener("pointerup",()=>endDrag(true));addEventListener("pointercancel",()=>endDrag(false));
+addEventListener("pointerup",e=>{if(drag&&e.pointerId===drag.id)endDrag(true)});addEventListener("pointercancel",()=>endDrag(false));
 addEventListener("keydown",e=>{if(e.key==="Escape")endDrag(false)});
-view.addEventListener("click",e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+addEventListener("click",e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
