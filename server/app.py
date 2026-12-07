@@ -64,8 +64,8 @@ class H(SimpleHTTPRequestHandler):
     def api_sagoge(self, q):
         bench, task, stage = q.get("bench", "icon"), q.get("task", "text2svg"), q.get("stage", "stage1")
         items, meta = sagoge(bench, task, stage)
-        if q.get("used") == "1": items = [x for x in items if x["used"]]
-        elif q.get("used") == "0": items = [x for x in items if not x["used"]]
+        if q.get("used") == "1": items = [x for x in items if x["used"] is True]
+        elif q.get("used") == "0": items = [x for x in items if x["used"] is False]
         r = page(items, q.get("q", ""), int(q.get("page", 1)), int(q.get("n", 60)))
         r["items"] = [{**x, "image": f"{MEDIA}/{x['image']}" if x.get("image") else None} for x in r["items"]]
         r["meta"] = meta; self.send_json(r)
