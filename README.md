@@ -42,15 +42,24 @@ ssh -L 8790:localhost:8790 <서버>
 표본을 다시 뽑을 때만 실행하고, 끝나면 서버를 다시 띄웁니다.
 
 ```bash
-python3 build_sagoge.py --bench icon --task text2svg --stage stage1 --n 3000
+python3 -m preprocess.sample_sagoge --bench icon --task text2svg --stage stage1 --n 3000
 ```
 
 ## Structure
 
 ```
-server.py         화면과 API 를 제공하는 서버
-web/index.html    대시보드 화면
-build_sagoge.py   SAgoge 표본 뽑기
 run.sh            서버 실행 · 재시작
+server/           화면과 API 를 제공하는 서버
+  app.py            주소 처리
+  sagoge.py         SAgoge 표본 읽기
+  sarena.py         SArena 문항 읽기
+  runs.py           모델 출력 · 점수 읽기
+web/              브라우저 화면
+  index.html        화면 틀
+  css/              모양
+  js/               공통 · SAgoge 탭 · SArena 탭 · 시작
+preprocess/       미리 한 번 실행하는 작업
+  sample_sagoge.py  SAgoge 표본 뽑기
+common/           함께 쓰는 경로 · 파일 읽기
 data/             표본과 로그 (/DATA 링크, git 제외)
 ```
