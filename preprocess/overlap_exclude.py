@@ -58,7 +58,6 @@ def scan(a):
 
 def make():
     near, by_item, blank, png = tables(); same_h = {h: {h, *v} for h, v in near.items()}; os.makedirs(OUT, exist_ok=True)          # 정답 해시 → 같은 그림의 해시들 (정답 글자 자신 포함)
-    for x in map(json.loads, open(f"{NEAR}/wide.jsonl")): same_h[x["h"]] |= set(x["same"])
     pngs = set(by_item.values()) - blank; items = [(t, i, norm(svg), by_item.get(f"icon/{i}" if t.startswith("icon") else f"{t}/{i}")) for t, i, svg, *_ in sarena()]; h2q, p2q, p2h = (collections.defaultdict(set) for _ in range(3))
     for t, i, h, m in items:
         for g in same_h[h]: h2q[g].add((t, i))

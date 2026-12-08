@@ -3,7 +3,7 @@
   CUDA_VISIBLE_DEVICES= /DATA/jeongmin/envs/svgeval/bin/python -m preprocess.overlap_dash
 
 SArena 문항 하나가 한 줄이다. 두 과제의 번호와 정답 SVG 가 같으면 합친다.
-kind: file = PNG 파일이나 SVG 글자가 같음, draw = 글자는 다르지만 그리면 같음, edit = SAgoge 편집 · 이해 데이터에만 있음
+kind: file = PNG 파일이나 SVG 글자가 같음, draw = 글자는 다르지만 그리면 같음. 생성 데이터와 겹친 것만 넣는다
 출력: data/overlap/dash.jsonl
 """
 import collections, json
@@ -33,19 +33,18 @@ def main():
     out = {}
     for t, i, svg, path, ins in sarena():
         f = found.get((t, i))
-        if not f: continue
+        if not f or not (f["exact"] or f["near"]): continue
         b, task = t.split("/"); h = f["h"]; e = out.get((b, i, h))
         if not e:
-            e = out[b, i, h] = {"bench": b, "id": i, "tasks": [], "gt_image": path, "gt_svg_text": svg, "instruction": instruction_of(ins), "exact": False, "gen": False, "used": False, "scaleup": False, "edit": f["edit"], "m": {}}
+            e = out[b, i, h] = {"bench": b, "id": i, "tasks": [], "gt_image": path, "gt_svg_text": svg, "instruction": instruction_of(ins), "exact": False, "used": False, "scaleup": False, "m": {}}
         m = by_item.get(f"icon/{i}" if b == "icon" else f"{t}/{i}"); hit = (by_p.get(m, []) if m and m not in blank else []) + [x for g in sorted(near[h], key=near[h].get) for x in by_h.get(g, [])]
         for x in hit: e["m"].setdefault(x["id"], x)
-        e["tasks"].append(task); e["exact"] |= f["exact"]; e["gen"] |= f["exact"] or f["near"]; e["used"] |= f["used"]; e["scaleup"] |= (t, i) in su
+        e["tasks"].append(task); e["exact"] |= f["exact"]; e["used"] |= f["used"]; e["scaleup"] |= (t, i) in su
     n = collections.Counter()
     with open(f"{DATA}/overlap/dash.jsonl", "w") as w:
         for e in out.values():
-            m = list(e.pop("m").values()); e["kind"] = "file" if e.pop("exact") else "draw" if e["gen"] else "edit"; assert bool(m) == e.pop("gen"), (e["bench"], e["id"])
-            s = m[0] if m else {"id": None, "svg": e["gt_svg_text"], "instruction": "", "image": None}          # 편집 · 이해 데이터는 SVG 글자가 정답과 같음
-            e["sagoge"] = {k: s[k] for k in ("id", "svg", "instruction", "image")}; e["sagoge_ids"] = [x["id"] for x in m[:50]]; e["n_sagoge"] = len(m)
+            m = list(e.pop("m").values()); e["kind"] = "file" if e.pop("exact") else "draw"; assert m, (e["bench"], e["id"])
+            e["sagoge"] = {k: m[0][k] for k in ("id", "svg", "instruction", "image")}; e["sagoge_ids"] = [x["id"] for x in m[:50]]; e["n_sagoge"] = len(m)
             n[e["bench"], e["kind"]] += 1; n[e["bench"], "scaleup"] += e["scaleup"]; n[e["bench"], "이 서버 학습 목록"] += e["used"]; w.write(json.dumps(e, ensure_ascii=False) + "\n")
     print(dict(n))
 

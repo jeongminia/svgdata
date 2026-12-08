@@ -1,4 +1,4 @@
-"""모델 하나의 학습 목록에 들어간 SArena 그림을 세고 나란히 그린다 (overlap_near 다음에 실행).
+"""모델 하나의 학습 목록에 들어간 SArena 그림을 세고 나란히 그린다 (overlap_exclude wide 다음에 실행).
 
   CUDA_VISIBLE_DEVICES= /DATA/jeongmin/envs/svgeval/bin/python -m preprocess.overlap_model <이름> <학습 id 목록 또는 train.jsonl>
 
@@ -34,6 +34,7 @@ def tables():
     J = json.load(open(f"{DATA}/overlap/png.json")); blank = {h for h, n in collections.Counter(J["sagoge"].values()).items() if n > 1000}
     meta = {m["id"]: m["h"] for p in glob.glob(f"{NEAR}/meta_*.jsonl") for m in map(json.loads, open(p))}
     near = {c["h"]: {} if c["flat"] else {c["h"]: 0., **{meta[n["id"]]: n["ink"] for n in c["near"] if same(n)}} for c in map(json.loads, open(f"{NEAR}/cand.jsonl"))}
+    for x in map(json.loads, open(f"{NEAR}/wide.jsonl")): near[x["h"]].update({h: 1. for h in x["same"] if h not in near[x["h"]]})          # 가까운 20개 밖에서 찾은 같은 그림은 뒤에 둔다
     return near, {i: h for h, v in J["sarena"].items() for i in v}, blank, J["sagoge"]
 
 
