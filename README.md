@@ -76,13 +76,12 @@ for s in wide list; do python -m preprocess.overlap_exclude $s; done
 
 ## Exclude List
 
-새 학습 데이터를 만들 때 `data/overlap/exclude/sagoge_overlap.jsonl` 의 `id` 에 있는 문항을 뺍니다. SArena 와 같은 그림인 SAgoge 문항이 한 줄씩 있습니다.
+새 학습 데이터를 만들 때 `data/overlap/exclude/sagoge_overlap.jsonl` 의 `id` 에 있는 문항을 뺍니다. SArena 와 같은 그림인 SAgoge 생성 문항이 한 줄씩 있습니다. 편집 · 이해 데이터는 넣지 않았습니다.
 
 | 항목 | 뜻 |
 |---|---|
-| `id` | 생성 문항은 `icon/text2svg_stage1_123` (학습 파일의 원본 id 와 같음), 편집 · 이해 문항은 `icon/edit/rotate_stage1_123` |
+| `id` | `icon/text2svg_stage1_123` (학습 파일의 원본 id 와 같음) |
 | `file` · `line` | SAgoge 원본 파일과 0부터 센 줄 번호 |
-| `data` | `generation` · `edit` · `understanding` |
 | `match` | `file` = PNG 파일이나 SVG 글자가 같음, `draw` = 그리면 같음 |
 | `sarena` | 같은 그림인 SArena 문항 |
 
