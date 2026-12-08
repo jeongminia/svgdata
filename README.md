@@ -65,6 +65,7 @@ python3 -m preprocess.overlap && python3 -m preprocess.overlap_report
 for s in render text search report; do python -m preprocess.overlap_near $s; done
 python -m preprocess.overlap_model scaleup <scaleup 학습 id 목록>
 python -m preprocess.overlap_dash
+for s in wide list; do python -m preprocess.overlap_exclude $s; done
 ```
 
 | 겹친 방식 | 기준 |
@@ -72,6 +73,20 @@ python -m preprocess.overlap_dash
 | 파일 · SVG 글자가 같음 | PNG 파일이 같거나, 공백을 정리한 SVG 글자가 같음 |
 | 그리면 같음 | 글자는 다르지만 224px 로 그리면 다른 픽셀 1% 이하 · 평균 색 차이 1 이하 |
 | 편집 · 이해 데이터에만 있음 | SAgoge 생성 데이터에는 없고 편집 · 이해 데이터에 정답 SVG 가 그대로 있음 |
+
+## Exclude List
+
+새 학습 데이터를 만들 때 `data/overlap/exclude/sagoge_overlap.jsonl` 의 `id` 에 있는 문항을 뺍니다. SArena 와 같은 그림인 SAgoge 문항이 한 줄씩 있습니다.
+
+| 항목 | 뜻 |
+|---|---|
+| `id` | 생성 문항은 `icon/text2svg_stage1_123` (학습 파일의 원본 id 와 같음), 편집 · 이해 문항은 `icon/edit/rotate_stage1_123` |
+| `file` · `line` | SAgoge 원본 파일과 0부터 센 줄 번호 |
+| `data` | `generation` · `edit` · `understanding` |
+| `match` | `file` = PNG 파일이나 SVG 글자가 같음, `draw` = 그리면 같음 |
+| `sarena` | 같은 그림인 SArena 문항 |
+
+학습 파일의 id 에는 `#img448` 같은 글자가 붙기도 하므로 원본 id 부분만 떼어 비교합니다. `sarena_overlap.jsonl` 은 겹친 SArena 문항 목록입니다.
 
 ## Structure
 
@@ -97,6 +112,7 @@ preprocess/       미리 한 번 실행하는 작업
   overlap_near.py   글자가 달라도 그리면 같은 문항 찾기 (render → text → search → report)
   overlap_model.py  모델 하나의 학습 목록에 들어간 SArena 그림 세기 · 나란히 그리기
   overlap_dash.py   겹친 데이터 탭에 쓸 파일 만들기
+  overlap_exclude.py 학습에서 뺄 SAgoge 문항 목록 만들기 (wide → list)
 common/           함께 쓰는 경로 · 파일 읽기
 data/             표본 · 고른 기록 · 로그 (/DATA 링크, git 제외)
 ```
