@@ -1,9 +1,9 @@
-"""학습에서 뺄 목록 만들기: SArena 와 같은 그림인 SAgoge 문항을 하나도 빠짐없이 적는다 (overlap_near report 다음에 실행).
+"""학습에서 뺄 목록 만들기: SArena 와 같은 그림인 SAgoge 생성 문항을 하나도 빠짐없이 적는다 (overlap_near report 다음에 실행).
 
   CUDA_VISIBLE_DEVICES= /DATA/jeongmin/envs/svgeval/bin/python -m preprocess.overlap_exclude {wide|list}
 
 wide: overlap_near search 는 SArena 문항마다 20개까지만 봤으므로, 32×32 차이가 R 보다 작은 것을 개수 제한 없이 224 로 다시 비교한다 → near/wide.jsonl
-list: 같은 그림의 SVG 글자가 들어 있는 SAgoge 생성 · 편집 · 이해 문항을 모두 찾는다
+list: 같은 그림의 SVG 글자가 들어 있는 SAgoge 생성 문항을 모두 찾는다 (편집 · 이해 데이터는 넣지 않음)
       → exclude/sagoge_overlap.jsonl (SAgoge 문항마다 한 줄) · exclude/sarena_overlap.jsonl (SArena 문항마다 한 줄)
 """
 import collections, glob, json, os, sys
@@ -14,7 +14,7 @@ import numpy as np
 
 from common.paths import DATA, SAGOGE
 from preprocess.overlap_model import tables
-from preprocess.overlap_near import N, OUT as NEAR, S, SVGTAG, compare, load_lines, sarena, small
+from preprocess.overlap_near import N, OUT as NEAR, S, compare, load_lines, sarena, small
 from preprocess.overlap_report import norm
 from preprocess.sample_sagoge import RAW
 
@@ -56,15 +56,6 @@ def scan(a):
     return k, out
 
 
-def scan_other(a):
-    """편집 · 이해 문항 [(줄 번호, 들어 있는 해시들)]"""
-    path, want = a; out = []
-    for i, l in enumerate(open(path, "rb")):
-        s = {norm(x) for x in SVGTAG.findall("\n".join(str(v) for v in json.loads(l).values() if isinstance(v, str)))} & want
-        if s: out.append((i, s))
-    return path, out
-
-
 def make():
     near, by_item, blank, png = tables(); same_h = {h: {h, *v} for h, v in near.items()}; os.makedirs(OUT, exist_ok=True)          # 정답 해시 → 같은 그림의 해시들 (정답 글자 자신 포함)
     for x in map(json.loads, open(f"{NEAR}/wide.jsonl")): same_h[x["h"]] |= set(x["same"])
@@ -75,28 +66,24 @@ def make():
     ans = collections.defaultdict(set)
     for t, i, h, _ in items: ans[h].add((t, i))
     with Pool(16) as pool:
-        for _, o in pool.imap_unordered(scan, [(k, set(), png, pngs) for k in RAW]):          # PNG 파일이 같은 문항의 SVG 는 text2svg 나 편집 데이터에도 있으므로 글자 목록에 더한다
+        for _, o in pool.imap_unordered(scan, [(k, set(), png, pngs) for k in RAW]):          # PNG 파일이 같은 문항의 SVG 는 text2svg 데이터에도 있으므로 글자 목록에 더한다
             for _, h, m in o: p2h[h].add(m)
         same_file = collections.defaultdict(set, {h: set(v) for h, v in ans.items()})
         for h, ms in p2h.items():
             for m in ms: h2q[h] |= p2q[m]; same_file[h] |= p2q[m]
         want = set(h2q); rows = []; print("찾을 SVG 글자", len(want), flush=True)
         for k, o in pool.imap_unordered(scan, [(k, want, png, pngs) for k in RAW]):
-            for i, h, m in o: rows.append({"id": f"{k[0]}/{k[1]}_{k[2]}_{i}", "file": RAW[k], "line": i, "data": "generation", "match": "file" if h in same_file or m else "draw", "q": h2q[h] | (p2q[m] if m else set())})
-        for p, o in pool.imap_unordered(scan_other, [(p, want) for d in ("edit", "understanding") for p in glob.glob(f"{SAGOGE}/stage*/icon/{d}/*.jsonl")]):
-            f = os.path.relpath(p, SAGOGE); st, _, d, n = f.split("/")
-            for i, s in o: rows.append({"id": f"icon/{d}/{n[:-6]}_{st}_{i}", "file": f, "line": i, "data": d, "match": "file" if s & set(same_file) else "draw", "q": set().union(*(h2q[h] for h in s))})
-    rows.sort(key=lambda x: (x["data"] != "generation", x["file"], x["line"])); by_q = collections.defaultdict(collections.Counter)
+            for i, h, m in o: rows.append({"id": f"{k[0]}/{k[1]}_{k[2]}_{i}", "file": RAW[k], "line": i, "match": "file" if h in same_file or m else "draw", "q": h2q[h] | (p2q[m] if m else set())})
+    rows.sort(key=lambda x: (x["file"], x["line"])); by_q = collections.Counter()
     with open(f"{OUT}/sagoge_overlap.jsonl", "w") as f:
         for x in rows:
             q = x.pop("q"); x["sarena"] = [f"{t}/{i}" for t, i in sorted(q, key=lambda a: (a[0], int(a[1])))]; f.write(json.dumps(x, ensure_ascii=False) + "\n")
-            for a in q: by_q[a][x["data"]] += 1; by_q[a]["file"] += x["match"] == "file"
+            by_q.update(q)
     n = collections.Counter()
     with open(f"{OUT}/sarena_overlap.jsonl", "w") as f:
         for t, i, *_ in items:
-            c = by_q.get((t, i))
-            if c: f.write(json.dumps({"id": i, "task": t, **{f"n_{d}": c[d] for d in ("generation", "edit", "understanding")}}, ensure_ascii=False) + "\n"); n[t, "생성" if c["generation"] else "편집 · 이해에만"] += 1
-    print(collections.Counter((x["file"].split("/")[1], x["data"], x["match"]) for x in rows), len(rows)); print(dict(n))
+            if by_q[t, i]: f.write(json.dumps({"id": i, "task": t, "n_sagoge": by_q[t, i]}) + "\n"); n[t] += 1
+    print(collections.Counter((x["id"].split("_")[0], x["match"]) for x in rows), len(rows)); print(dict(n))
 
 
 if __name__ == "__main__": {"wide": wide, "list": make}[sys.argv[1]]()
