@@ -63,16 +63,16 @@ python3 -m preprocess.mark_used    # 학습에 쓴 문항 표시
 ```bash
 python3 -m preprocess.overlap && python3 -m preprocess.overlap_report
 for s in render text search report; do python -m preprocess.overlap_near $s; done
+python -m preprocess.overlap_exclude wide
 python -m preprocess.overlap_model scaleup <scaleup 학습 id 목록>
 python -m preprocess.overlap_dash
-for s in wide list; do python -m preprocess.overlap_exclude $s; done
+python -m preprocess.overlap_exclude list
 ```
 
 | 겹친 방식 | 기준 |
 |---|---|
 | 파일 · SVG 글자가 같음 | PNG 파일이 같거나, 공백을 정리한 SVG 글자가 같음 |
 | 그리면 같음 | 글자는 다르지만 224px 로 그리면 다른 픽셀 1% 이하 · 평균 색 차이 1 이하 |
-| 편집 · 이해 데이터에만 있음 | SAgoge 생성 데이터에는 없고 편집 · 이해 데이터에 정답 SVG 가 그대로 있음 |
 
 ## Exclude List
 
