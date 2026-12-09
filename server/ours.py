@@ -4,7 +4,7 @@ import json, os
 from common.paths import DATA, OURS, SAGOGE
 
 _cache = {}
-SORT = {"tok": "tok", "paths": "paths", "parts": "parts", "ssim": "ssim"}
+SORT = {"tok": "tok", "raw_tok": "raw_tok", "paths": "paths", "parts": "parts", "ssim": "ssim"}
 
 
 def index():

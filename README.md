@@ -29,7 +29,7 @@ SArena 탭의 문항별 점수는 `<출력 폴더>/item_scores.json` (`{문항 i
 - `SAgoge-train` 은 이 서버의 학습 · 검증 목록에 한 번이라도 들어간 SVG 이고, 나머지가 `SAgoge-others` 입니다. 과제가 달라도 SVG 가 같으면 학습에 쓴 것으로 봅니다.
 - 이 표시에는 scaleup 의 학습 목록이 들어 있지 않습니다. 겹친 데이터 탭에는 들어 있습니다.
 
-ours300K 탭은 `/DATA/jeongmin/svg/data/train300k` 를 색인으로 읽습니다. 데이터를 다시 만들면 `python3 -m preprocess.ours_index` 로 색인을 다시 만듭니다 (약 30초). 색인 뒤에 데이터 파일이 바뀌면 탭 위에 경고가 나옵니다.
+ours300K 탭은 `/DATA/jeongmin/svg/data/train300k` 를 색인으로 읽습니다. 데이터를 다시 만들면 `/DATA/jeongmin/envs/svgdata/bin/python -m preprocess.ours_index` 로 색인을 다시 만듭니다 (약 5분). 색인 뒤에 데이터 파일이 바뀌면 탭 위에 경고가 나옵니다.
 
 ## Exclude List
 
