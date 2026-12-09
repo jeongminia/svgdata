@@ -6,12 +6,10 @@
 제공하는 것
   /                          web/index.html (/css · /js 도 web 아래에서)
   /api/sagoge?bench&task&stage&page&n&q&used   SAgoge 표본 (preprocess/sample_sagoge.py 가 만든 data/*.jsonl)
-  /api/sarena?bench&task&page&n&q&runs&ids     SArena 문항 (정답 그림 · 지시문 · 캡션) + 고른 모델들의 출력
+  /api/sarena?bench&task&page&n&q&runs&ids&keys&sort_run&sort_key&sort_dir   SArena 문항 + 고른 모델들의 출력과 문항별 값 (정렬 가능)
   /api/runs?bench&task                        그 과제에 출력 그림이 있는 모델 목록과 점수
   /api/answer?bench&task&run&id               모델 출력 원문 (plan + svg) 과 토큰 수
-  /api/groups · /api/pool?gid&show&min_el&max_el&…   고르기 탭의 그룹과 문항
   /api/overlap?bench&kind&task&trained&q&page&n   SAgoge 와 SArena 에 같이 들어 있는 그림과 분류별 개수
-  POST /api/pick · /api/groups/{create,rename,delete,save}   담기 · 빼기 · 그룹 관리 · jsonl 저장
   /file/<절대 경로>                             /DATA 아래 허용된 폴더의 그림 · svg 파일
 """
 import argparse, json, os, sys, urllib.parse
@@ -19,7 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from common.paths import ALLOW, MEDIA, WEB
 from server import overlap
-from server.runs import answers, runs
+from server.runs import METRICS, answers, item_value, runs
 from server.sagoge import by_id, sagoge
 from server.sarena import sarena
 
@@ -86,13 +84,18 @@ class H(SimpleHTTPRequestHandler):
         if only_fail and sel:
             def failed(x): return any(not os.path.exists(f"{rd[r]['dir']}/images/{x['id']}.png") for r in sel if r in rd)
             items = [x for x in items if failed(x)]
+        sr, sk = q.get("sort_run"), q.get("sort_key")
+        if sr in rd and sk in METRICS.get(task, []):          # 값이 없는 문항은 방향과 상관없이 뒤로
+            d = rd[sr]["dir"]; sign = -1 if q.get("sort_dir") == "desc" else 1; val = {x["id"]: item_value(d, x["id"], sk) for x in items}
+            items = sorted(items, key=lambda x: (val[x["id"]] is None, sign * (val[x["id"]] or 0)))
         r = page([{k: v for k, v in x.items() if k != "gt_svg_text"} for x in items], q.get("q", ""), int(q.get("page", 1)), int(q.get("n", 24)))
+        keys = [k for k in q.get("keys", "").split(",") if k in METRICS.get(task, [])]; r["metrics"] = METRICS.get(task, [])
         for x in r["items"]:
             x["outputs"] = {}
             for run in sel:
                 if run not in rd: continue
-                d = rd[run]["dir"]; ip = f"{d}/images/{x['id']}.png"; a = answers(d).get(x["id"], {})
-                x["outputs"][run] = {"image": ip if os.path.exists(ip) else None, "n_tokens": a.get("n_tokens"), "hit_budget": a.get("hit_budget")}
+                d = rd[run]["dir"]; ip = f"{d}/images/{x['id']}.png"
+                x["outputs"][run] = {"image": ip if os.path.exists(ip) else None, "values": {k: item_value(d, x["id"], k) for k in keys}}
         self.send_json(r)
 
     def api_answer(self, q):

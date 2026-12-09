@@ -27,8 +27,8 @@ button.b:disabled{opacity:.4;cursor:default}
 .txt.open{display:block}
 .cap{font-size:11.5px;color:var(--mut)}
 /* SArena 비교: 한 문항 = 한 줄, 정답 + 모델들 가로로 */
-.rows{display:grid;gap:10px;margin-top:12px}
-.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;grid-template-columns:230px 1fr;gap:10px}
+.rows{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(var(--per,2),minmax(0,1fr))}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;grid-template-columns:var(--cw,160px) 1fr;gap:10px;min-width:0;align-items:start}
 .row .strip{display:flex;gap:8px;overflow-x:auto}
 .row .cell{width:var(--cw,160px);flex:0 0 auto;display:grid;gap:3px}.cell .nm{font-size:11px;color:var(--mut);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scorebox{max-height:280px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:6px}.scores th{cursor:pointer;position:sticky;top:0;background:var(--panel)}.scores{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
@@ -60,3 +60,5 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 .dout{position:sticky;top:150px;display:grid;gap:6px}.dbox{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 220px);display:grid;place-items:center;padding:12px;background:#fff}
 .dbox.dark{background:#222}.dbox.check{background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/16px 16px}
 .dbox img{display:block;max-width:none}.dbox.fit img{width:100%!important;height:auto!important}.dbox img[src=""]{display:none}
+.keys{display:flex;gap:2px 8px;flex-wrap:wrap}.keys label{gap:2px}
+.mv{display:grid;grid-template-columns:auto 1fr;gap:0 6px;font-size:11px;font-family:var(--mono);font-variant-numeric:tabular-nums}.mv i{font-style:normal;color:var(--mut)}.mv b{font-weight:400;min-height:1.2em}

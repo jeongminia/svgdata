@@ -24,6 +24,22 @@ def runs(bench, task):
     return out
 
 
+METRICS = {"img2svg": ["DINO", "SSIM", "LPIPS", "PSNR", "tokens"], "text2svg": ["tokens"]}          # 문항 아래에 적을 수 있는 값
+
+
+@functools.lru_cache(None)
+def item_scores(run_dir):
+    """<출력 폴더>/item_scores.json = {문항 id: {점수 이름: 값}} 이 있으면 읽는다. 없으면 빈 값 (화면에서 공란)."""
+    p = f"{run_dir}/item_scores.json"
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def item_value(run_dir, i, k):
+    if k == "tokens":
+        v = answers(run_dir).get(i, {}).get("n_tokens"); return int(v) if v not in (None, "") else None
+    v = item_scores(run_dir).get(i, {}).get(k); return float(v) if v is not None else None
+
+
 @functools.lru_cache(None)
 def answers(run_dir):
     p = f"{run_dir}/output.jsonl"

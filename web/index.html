@@ -21,6 +21,9 @@
   <input id="s-q" type="search" placeholder="지시문 · 캡션 · id 검색 (Enter)">
   <label>id 만 <input id="s-ids" type="search" placeholder="0,12,345" style="flex:0 0 120px"></label>
   <label><input id="s-fail" type="checkbox"> 고른 모델 중 실패 (그림 없음) 있는 문항만</label>
+  <span class="count">점수 보기</span><span id="s-keys" class="keys"></span>
+  <label>정렬 <select id="s-sort-run"><option value="">문항 번호순</option></select><select id="s-sort-key"></select><select id="s-sort-dir"><option value="asc">오름차순</option><option value="desc">내림차순</option></select></label>
+  <label>한 줄에 문항 <input id="s-per" type="number" value="2" min="1" max="6"></label>
   <label>칸 <input id="s-n" type="number" value="20" min="5" max="200"></label>
   <label>그림 크기 <input id="s-cw" type="number" value="160" min="80" max="400" step="20"></label>
   <span class="count" id="s-count"></span>
