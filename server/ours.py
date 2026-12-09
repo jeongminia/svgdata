@@ -1,5 +1,5 @@
 """ours300K (우리 학습 데이터 300K) 읽기 (preprocess/ours_index.py 가 만든 data/ours300k/). 답 · 원본 SVG 는 위치로 바로 읽는다."""
-import collections, json, os
+import json, os
 
 from common.paths import DATA, OURS, SAGOGE
 
@@ -43,15 +43,13 @@ def raw_svg(x):
 
 
 def search(q):
-    """조건에 맞는 문항 (정렬까지) 과 구간 · 과제 · 나눔별 개수, meta"""
+    """조건에 맞는 문항 (정렬까지) 과 meta"""
     rows, meta = index(); dom = q.get("bench", "illustration")
-    if dom not in rows: return [], {}, meta
+    if dom not in rows: return [], meta
     task, split, b, ql = q.get("task", ""), q.get("split", ""), q.get("bin", ""), q.get("q", "").strip().lower()
     items = [x for x in rows[dom] if (not task or x["task"] == task) and (not split or x["split"] == split)
              and (q.get("replaced") != "1" or x["replaced"]) and (not ql or ql in x["id"].lower() or ql in x["ins"].lower())]
-    n = collections.defaultdict(collections.Counter)            # 구간 조건을 넣기 전 개수 (표에 씀)
-    for x in items: n[x["task"]][x["bin"]] += 1
     if b != "": items = [x for x in items if x["bin"] == int(b)]
     k = SORT.get(q.get("sort", ""))
     if k: items = sorted(items, key=lambda x: x[k], reverse=q.get("dir") == "desc")
-    return items, n, meta
+    return items, meta

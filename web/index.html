@@ -9,6 +9,7 @@
   <label>종류 <select id="u-bench"><option value="illustration">일러스트 (200K)</option><option value="icon">아이콘 (100K)</option></select></label>
   <label>과제 <select id="u-task"><option value="">전부</option><option value="img2svg">img2svg</option><option value="text2svg">text2svg</option></select></label>
   <label>나눔 <select id="u-split"><option value="">전부</option><option value="train">train</option><option value="val">val</option></select></label>
+  <label title="변환 뒤 path 수">구간 <select id="u-bin"><option value="">전부</option></select></label>
   <label><input id="u-rep" type="checkbox"> 바꿔 넣은 문항만</label>
   <input id="u-q" type="search" placeholder="id · 지시문 검색 (Enter)">
   <label>정렬 <select id="u-sort"><option value="">파일 순서</option><option value="tok">답 토큰 수</option><option value="paths">path 수</option><option value="parts">부품 수</option><option value="ssim">SSIM (원본과)</option></select><select id="u-dir"><option value="asc">오름차순</option><option value="desc">내림차순</option></select></label>
@@ -58,8 +59,7 @@
 </header>
 <div id="v-ours">
  <p class="count err" id="u-stale" role="alert" hidden></p>
- <div class="scorebox"><table class="scores kinds" id="u-table"></table></div>
- <p class="hint">구간 = 변환 뒤 path 수. 숫자를 누르면 그 구간만 보입니다. 카드마다 왼쪽이 SAgoge 원본 SVG, 오른쪽이 ours300K 답 (plan · g · path) 입니다.</p>
+<p class="hint">카드마다 왼쪽이 SAgoge 원본 SVG, 오른쪽이 ours300K 답 (plan · g · path) 입니다.</p>
  <div class="grid" id="u-grid"></div><div class="pager"><button class="b" id="u-prev">← 이전</button><span class="count" id="u-page"></span><button class="b" id="u-next">다음 →</button></div>
 </div>
 <div id="v-sagoge" hidden><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
