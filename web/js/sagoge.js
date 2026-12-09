@@ -7,8 +7,7 @@ async function loadG(){const q={bench:$("g-bench").value,task:$("g-task").value,
  if(!r.items.length)g.innerHTML=`<p class="empty">표본이 없습니다 (preprocess/sample_sagoge.py 로 만들어야 합니다: ${q.bench}/${q.task}/${q.stage})</p>`;
  for(const x of r.items){const c=document.createElement("div");c.className="card";const u=svgUrl(x.svg);
   const open=()=>showDlg({src:u,title:x.id,ins:x.instruction,text:x.svg,meta:`${split(x)} · ${x.stage} · ${K(x.svg.length)} 글자`});
-  if(x.image){const p=document.createElement("div");p.className="pair";p.appendChild(img(file(x.image),"입력 그림",()=>showDlg({src:file(x.image),title:x.id+" · 입력 그림",ins:x.instruction,text:x.svg,meta:"img2svg 입력 (SAgoge media)"})));p.appendChild(img(u,"정답 SVG",open));c.appendChild(p)}
-  else c.appendChild(img(u,"정답 SVG",open));
+  c.appendChild(img(u,null,open));          // img2svg 도 정답 SVG 한 장만 (입력 그림과 같은 그림)
   const me=document.createElement("div");me.className="meta";me.innerHTML=`<span>${x.id.split("_").pop()}</span><span class="badge ${x.used?"":"bad"}">${split(x)}</span>`;c.appendChild(me);
   const t=document.createElement("div");t.className="txt";t.textContent=x.instruction;t.onclick=()=>t.classList.toggle("open");c.appendChild(t);g.appendChild(c)}
  const last=Math.max(1,Math.ceil(r.total/r.n));$("g-page").textContent=`${r.page} / ${last}`;$("g-prev").disabled=r.page<=1;$("g-next").disabled=r.page>=last;st.g.last=last}
