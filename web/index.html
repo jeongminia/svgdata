@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/css/style.css"></head><body><div class="wrap">
 <header>
  <h1>svgdata <small id="sum"></small></h1>
- <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-select">실험 데이터 고르기</button><button id="t-overlap">겹친 데이터 (SAgoge ∩ SArena)</button></div>
+ <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-select">실험 데이터 고르기</button><button id="t-overlap">겹친 데이터 (SAgoge ∩ SArena)</button><button id="t-draw">SVG 그려보기</button></div>
  <div class="bar" id="bar-sagoge">
   <label>종류 <select id="g-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
   <label>과제 <select id="g-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
@@ -54,6 +54,13 @@
   <label>한 페이지 <input id="o-n" type="number" value="80" min="10" max="500"></label>
   <span class="count" id="o-count"></span>
  </div>
+ <div class="bar" id="bar-draw" hidden>
+  <label>배경 <select id="r-bg"><option value="white">흰색</option><option value="check">격자 (투명 부분 보기)</option><option value="dark">어두운 색</option></select></label>
+  <label>크기 <input id="r-size" type="range" min="64" max="1024" step="32" value="512"><span class="count" id="r-sizev">512px</span></label>
+  <label><input id="r-fit" type="checkbox"> 화면 너비에 맞추기</label>
+  <button class="b" id="r-pretty">줄 나누기</button><button class="b" id="r-clear">지우기</button><button class="b" id="r-copy">SVG 복사</button><button class="b" id="r-png">PNG 저장</button>
+  <span class="count" id="r-info" role="status"></span>
+ </div>
  <div id="status"></div>
 </header>
 <div id="v-sagoge"><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
@@ -71,6 +78,12 @@
  <p class="hint">숫자를 누르면 그 묶음만 보입니다. 왼쪽이 SArena 정답, 오른쪽이 SAgoge 그림입니다. 두 과제에 같은 번호 · 같은 정답으로 있는 문항은 하나로 셉니다.</p>
  <div class="grid" id="o-grid"></div><div class="pager"><button class="b" id="o-prev">← 이전</button><span class="count" id="o-page"></span><button class="b" id="o-next">다음 →</button></div>
 </div>
+<div id="v-draw" hidden>
+ <div class="draw">
+  <div class="dsrc"><textarea id="r-src" spellcheck="false" placeholder="여기에 SVG 코드를 붙여 넣으세요. 고치는 대로 오른쪽 그림이 바로 바뀝니다."></textarea><p class="count err" id="r-err" role="alert"></p></div>
+  <div class="dout"><div class="dbox" id="r-box"><img id="r-img" alt="SVG 렌더링 결과"></div><p class="hint">브라우저로 그린 결과입니다. 평가에 쓰는 cairosvg 와는 글꼴 · 일부 효과가 조금 다를 수 있습니다. 입력한 코드는 이 브라우저에만 남습니다.</p></div>
+ </div>
+</div>
 <p class="count" style="margin-top:28px">키: <kbd>←</kbd>/<kbd>→</kbd> 페이지 · 그림을 누르면 크게 보기 + SVG 원문 · 지시문을 누르면 펼치기</p>
 </div>
 <dialog id="dlg"><div class="dlg"><div><div class="big"><img id="d-img" alt=""></div><p class="count" id="d-meta"></p></div><div><h3 id="d-title"></h3><div class="ins" id="d-ins"></div><pre id="d-pre"></pre><div class="bar" style="margin-top:8px"><button class="b" id="d-copy">SVG 복사</button><button class="b" id="d-close">닫기</button></div></div></div></dialog>
@@ -79,4 +92,5 @@
 <script src="/js/sarena.js"></script>
 <script src="/js/select.js"></script>
 <script src="/js/overlap.js"></script>
+<script src="/js/draw.js"></script>
 <script src="/js/main.js"></script></body></html>

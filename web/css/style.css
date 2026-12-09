@@ -63,3 +63,10 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 /* 겹친 데이터 탭 */
 .kinds{width:auto}.kinds th{cursor:default}.kinds td:not(:first-child){padding:0}.kinds button{font:inherit;width:100%;border:0;background:none;color:var(--acc);padding:4px 9px;text-align:right;cursor:pointer}
 .kinds button:hover{background:var(--sel)}.kinds button[aria-pressed=true]{background:var(--acc);color:var(--acc-fg);font-weight:600}#v-overlap .scorebox{width:fit-content;max-width:100%}
+.draw{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.2fr);gap:12px;margin-top:12px;align-items:start}
+@media (max-width:900px){.draw{grid-template-columns:1fr}}
+.dsrc textarea{width:100%;height:calc(100vh - 210px);min-height:300px;resize:vertical;font:12.5px/1.5 var(--mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;tab-size:2}
+.err{color:var(--bad);white-space:pre-wrap;margin:6px 0 0}
+.dout{position:sticky;top:150px;display:grid;gap:6px}.dbox{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 220px);display:grid;place-items:center;padding:12px;background:#fff}
+.dbox.dark{background:#222}.dbox.check{background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/16px 16px}
+.dbox img{display:block;max-width:none}.dbox.fit img{width:100%!important;height:auto!important}.dbox img[src=""]{display:none}
