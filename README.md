@@ -36,7 +36,6 @@ SArena 탭의 문항별 점수는 `<출력 폴더>/item_scores.json` (`{문항 i
 |---|---|
 | `id` | `icon/text2svg_stage1_123` (학습 파일의 원본 id 와 같음) |
 | `file` · `line` | SAgoge 원본 파일과 0부터 센 줄 번호 |
-| `match` | `file` = PNG 파일이나 SVG 글자가 같음, `draw` = 그리면 같음 |
-| `sarena` | 같은 그림인 SArena 문항 |
+| `sarena` | 같은 그림인 SArena 문항과 겹친 방식: `file` = PNG 파일이나 SVG 글자가 같음, `draw` = 그리면 같음 |
 
 학습 파일의 id 에는 `#img448` 같은 글자가 붙기도 하므로 원본 id 부분만 떼어 비교합니다. `sarena_overlap.jsonl` 은 겹친 SArena 문항 목록입니다.
