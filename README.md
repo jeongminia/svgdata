@@ -6,6 +6,7 @@ SAgoge 학습 데이터와 SArena 벤치마크를 브라우저에서 눈으로 �
 
 | 탭 | 보여 주는 것 | 기능 |
 |---|---|---|
+| ours300K | 우리 학습 데이터 300K (아이콘 100K · 일러스트 200K) 의 답과 SAgoge 원본 SVG 를 나란히 | 종류 · 과제 · train/val · 구간 (변환 뒤 path 수) 고르기, 과제 · 구간별 개수와 SArena 비율 표, 바꿔 넣은 문항만 보기, 토큰 · path · 부품 · SSIM 정렬 |
 | SAgoge | 지시문, 정답 SVG, 입력 그림 (img2svg) | 종류 · 과제 · stage 선택, 지시문 검색 |
 | SArena | 정답 그림, 지시문, 모델별 출력, 점수표 | 모델 비교, 점수표 정렬, 실패 문항만 보기, 출력마다 고른 점수 적기 · 그 점수로 문항 정렬 |
 | 겹친 데이터 | SAgoge 와 SArena 에 같이 들어 있는 그림을 나란히 | 종류 · 겹친 방식별 개수, 학습에 쓴 것만 보기 |
@@ -27,6 +28,8 @@ SArena 탭의 문항별 점수는 `<출력 폴더>/item_scores.json` (`{문항 i
 - SArena 는 저자 수정판을 씁니다. 일러스트 text2svg 의 정답은 `text2svg_references` 에서 읽습니다.
 - `SAgoge-train` 은 이 서버의 학습 · 검증 목록에 한 번이라도 들어간 SVG 이고, 나머지가 `SAgoge-others` 입니다. 과제가 달라도 SVG 가 같으면 학습에 쓴 것으로 봅니다.
 - 이 표시에는 scaleup 의 학습 목록이 들어 있지 않습니다. 겹친 데이터 탭에는 들어 있습니다.
+
+ours300K 탭은 `/DATA/jeongmin/svg/data/train300k` 를 색인으로 읽습니다. 데이터를 다시 만들면 `python3 -m preprocess.ours_index` 로 색인을 다시 만듭니다 (약 30초). 색인 뒤에 데이터 파일이 바뀌면 탭 위에 경고가 나옵니다.
 
 ## Exclude List
 
