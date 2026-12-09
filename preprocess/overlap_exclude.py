@@ -72,17 +72,17 @@ def make():
             for m in ms: h2q[h] |= p2q[m]; same_file[h] |= p2q[m]
         want = set(h2q); rows = []; print("찾을 SVG 글자", len(want), flush=True)
         for k, o in pool.imap_unordered(scan, [(k, want, png, pngs) for k in RAW]):
-            for i, h, m in o: rows.append({"id": f"{k[0]}/{k[1]}_{k[2]}_{i}", "file": RAW[k], "line": i, "match": "file" if h in same_file or m else "draw", "q": h2q[h] | (p2q[m] if m else set())})
-    rows.sort(key=lambda x: (x["file"], x["line"])); by_q = collections.Counter()
+            for i, h, m in o: rows.append({"id": f"{k[0]}/{k[1]}_{k[2]}_{i}", "file": RAW[k], "line": i, "q": h2q[h] | (p2q[m] if m else set()), "fq": same_file.get(h, set()) | (p2q[m] if m else set())})
+    rows.sort(key=lambda x: (x["file"], x["line"])); by_q, kq = collections.Counter(), collections.Counter()          # SArena 문항마다 겹친 SAgoge 수 · 그중 파일이나 글자가 같은 수
     with open(f"{OUT}/sagoge_overlap.jsonl", "w") as f:
         for x in rows:
-            q = x.pop("q"); x["sarena"] = [f"{t}/{i}" for t, i in sorted(q, key=lambda a: (a[0], int(a[1])))]; f.write(json.dumps(x, ensure_ascii=False) + "\n")
-            by_q.update(q)
+            q, fq = x.pop("q"), x.pop("fq"); x["sarena"] = {f"{t}/{i}": "file" if (t, i) in fq else "draw" for t, i in sorted(q, key=lambda a: (a[0], int(a[1])))}; f.write(json.dumps(x, ensure_ascii=False) + "\n")
+            by_q.update(q); kq.update(a for a in q if a in fq)
     n = collections.Counter()
     with open(f"{OUT}/sarena_overlap.jsonl", "w") as f:
         for t, i, *_ in items:
-            if by_q[t, i]: f.write(json.dumps({"id": i, "task": t, "n_sagoge": by_q[t, i]}) + "\n"); n[t] += 1
-    print(collections.Counter((x["id"].split("_")[0], x["match"]) for x in rows), len(rows)); print(dict(n))
+            if by_q[t, i]: f.write(json.dumps({"id": i, "task": t, "match": "file" if kq[t, i] else "draw", "n_sagoge": by_q[t, i]}) + "\n"); n[t] += 1
+    print(collections.Counter(x["id"].split("_")[0] for x in rows), len(rows)); print(dict(n))
 
 
 if __name__ == "__main__": {"wide": wide, "list": make}[sys.argv[1]]()
