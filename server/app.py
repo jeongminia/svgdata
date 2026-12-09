@@ -18,7 +18,7 @@ import argparse, json, os, sys, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from common.paths import ALLOW, MEDIA, WEB
-from server import overlap, select
+from server import overlap
 from server.runs import answers, runs
 from server.sagoge import by_id, sagoge
 from server.sarena import sarena
@@ -50,26 +50,11 @@ class H(SimpleHTTPRequestHandler):
             if u.path == "/api/sarena": return self.api_sarena(q)
             if u.path == "/api/runs": return self.send_json(runs(q.get("bench", "icon"), q.get("task", "text2svg")))
             if u.path == "/api/answer": return self.api_answer(q)
-            if u.path == "/api/groups": return self.send_json(select.groups())
-            if u.path == "/api/pool": return self.api_pool(q)
             if u.path == "/api/overlap": return self.api_overlap(q)
             if u.path == "/api/summary": return self.api_summary()
             self.send_json({"error": "없는 경로"}, 404)
         except Exception as e:
             self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
-
-    def do_POST(self):
-        try:
-            if self.headers.get("Content-Type", "").split(";")[0] != "application/json": return self.send_json({"error": "json 만 받습니다"}, 415)          # 다른 사이트가 보내는 폼 요청 막기
-            b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))); p = self.path
-            if p == "/api/pick": return self.send_json(select.pick(int(b["gid"]), list(b["ids"]), bool(b["on"])))
-            if p == "/api/groups/create": return self.send_json(select.create(b.get("name")))
-            if p == "/api/groups/rename": return self.send_json(select.rename(int(b["gid"]), b.get("name")))
-            if p == "/api/groups/delete": return self.send_json(select.delete(int(b["gid"])))
-            if p == "/api/groups/save": return self.send_json(select.save(int(b["gid"])))
-            self.send_json({"error": "없는 경로"}, 404)
-        except ValueError as e: self.send_json({"error": str(e)}, 400)
-        except Exception as e: self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def serve_file(self, path):
         path = os.path.abspath(path)
@@ -89,15 +74,6 @@ class H(SimpleHTTPRequestHandler):
         r = page(items, q.get("q", ""), int(q.get("page", 1)), int(q.get("n", 60)))
         r["items"] = [{**x, "image": f"{MEDIA}/{x['image']}" if x.get("image") else None} for x in r["items"]]
         r["meta"] = meta; self.send_json(r)
-
-    def api_pool(self, q):
-        gid = int(q.get("gid") or 0); ids = select.picked_ids(gid); show = q.get("show", "")
-        items = select.picked(gid) if show == "picked" else sagoge(q.get("bench", "icon"), q.get("task", "text2svg"), q.get("stage", "stage1"))[0]
-        if show == "unpicked": items = [x for x in items if x["id"] not in ids]
-        if q.get("used") in ("0", "1"): items = [x for x in items if x["used"] is (q["used"] == "1")]
-        lo, hi = int(q.get("min_el") or 0), int(q.get("max_el") or 10**9); items = [x for x in items if lo <= x["n_el"] <= hi]
-        r = page(items, q.get("q", ""), max(1, int(q.get("page", 1))), max(1, int(q.get("n") or 60)))
-        r["picked"] = [x["id"] for x in r["items"] if x["id"] in ids]; self.send_json(r)
 
     def api_overlap(self, q):
         items, n = overlap.search(q); self.send_json({**page(items, "", max(1, int(q.get("page", 1))), min(500, max(1, int(q.get("n") or 60)))), "counts": n})
