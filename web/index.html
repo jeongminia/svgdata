@@ -4,8 +4,19 @@
 <link rel="stylesheet" href="/css/style.css"></head><body><div class="wrap">
 <header>
  <h1>svgdata <small id="sum"></small></h1>
- <div class="tabs"><button id="t-sagoge" class="on">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-overlap">겹친 데이터 (SAgoge ∩ SArena)</button><button id="t-draw">SVG 그려보기</button></div>
- <div class="bar" id="bar-sagoge">
+ <div class="tabs"><button id="t-ours" class="on">ours300K</button><button id="t-sagoge">SAgoge 학습 데이터</button><button id="t-sarena">SArena 벤치마크 · 모델 출력</button><button id="t-overlap">겹친 데이터 (SAgoge ∩ SArena)</button><button id="t-draw">SVG 그려보기</button></div>
+ <div class="bar" id="bar-ours">
+  <label>종류 <select id="u-bench"><option value="illustration">일러스트 (200K)</option><option value="icon">아이콘 (100K)</option></select></label>
+  <label>과제 <select id="u-task"><option value="">전부</option><option value="img2svg">img2svg</option><option value="text2svg">text2svg</option></select></label>
+  <label>나눔 <select id="u-split"><option value="">전부</option><option value="train">train</option><option value="val">val</option></select></label>
+  <label><input id="u-rep" type="checkbox"> 바꿔 넣은 문항만</label>
+  <input id="u-q" type="search" placeholder="id · 지시문 검색 (Enter)">
+  <label>정렬 <select id="u-sort"><option value="">파일 순서</option><option value="tok">답 토큰 수</option><option value="paths">path 수</option><option value="parts">부품 수</option><option value="ssim">SSIM (원본과)</option></select><select id="u-dir"><option value="asc">오름차순</option><option value="desc">내림차순</option></select></label>
+  <label>한 줄에 <input id="u-cols" type="number" value="6" min="2" max="20"></label>
+  <label>한 페이지 <input id="u-n" type="number" value="48" min="6" max="200"></label>
+  <span class="count" id="u-count"></span>
+ </div>
+ <div class="bar" id="bar-sagoge" hidden>
   <label>종류 <select id="g-bench"><option value="icon">아이콘</option><option value="illustration">일러스트</option></select></label>
   <label>과제 <select id="g-task"><option value="text2svg">text2svg</option><option value="img2svg">img2svg</option></select></label>
   <label>stage <select id="g-stage"><option value="stage1">stage1</option><option value="stage2">stage2</option></select></label>
@@ -45,7 +56,13 @@
  </div>
  <div id="status"></div>
 </header>
-<div id="v-sagoge"><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
+<div id="v-ours">
+ <p class="count err" id="u-stale" role="alert" hidden></p>
+ <div class="scorebox"><table class="scores kinds" id="u-table"></table></div>
+ <p class="hint">구간 = 변환 뒤 path 수. 숫자를 누르면 그 구간만 보입니다. 카드마다 왼쪽이 SAgoge 원본 SVG, 오른쪽이 ours300K 답 (plan · g · path) 입니다.</p>
+ <div class="grid" id="u-grid"></div><div class="pager"><button class="b" id="u-prev">← 이전</button><span class="count" id="u-page"></span><button class="b" id="u-next">다음 →</button></div>
+</div>
+<div id="v-sagoge" hidden><div class="grid" id="g-grid"></div><div class="pager"><button class="b" id="g-prev">← 이전</button><span class="count" id="g-page"></span><button class="b" id="g-next">다음 →</button></div></div>
 <div id="v-sarena" hidden>
  <details open><summary>비교할 모델 고르기 · 점수표 (체크한 모델의 출력이 문항마다 가로로 나옵니다)</summary>
   <div class="runbox" id="s-runs"></div>
@@ -70,6 +87,7 @@
 <dialog id="dlg"><div class="dlg"><div><div class="big"><img id="d-img" alt=""></div><p class="count" id="d-meta"></p></div><div><h3 id="d-title"></h3><div class="ins" id="d-ins"></div><pre id="d-pre"></pre><div class="bar" style="margin-top:8px"><button class="b" id="d-copy">SVG 복사</button><button class="b" id="d-close">닫기</button></div></div></div></dialog>
 <script src="/js/common.js"></script>
 <script src="/js/sagoge.js"></script>
+<script src="/js/ours.js"></script>
 <script src="/js/sarena.js"></script>
 <script src="/js/overlap.js"></script>
 <script src="/js/draw.js"></script>

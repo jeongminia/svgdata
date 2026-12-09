@@ -13,7 +13,7 @@ async function loadO(){const me=st.o.req=(st.o.req||0)+1;$("status").textContent
   p.appendChild(img(file(x.gt_image),"SArena",()=>showDlg({src:file(x.gt_image),title:`SArena ${OB[x.bench]} #${x.id} (${x.tasks.join(" · ")})`,ins:x.instruction,text:x.gt_svg_text,meta:"SArena 정답"})));
   p.appendChild(img(svgUrl(s.svg),"SAgoge",()=>showDlg({src:svgUrl(s.svg),title:s.id,ins:s.instruction,text:s.svg,meta:`같은 그림인 SAgoge 생성 문항 ${x.n_sagoge}개: ${x.sagoge_ids.join(", ")}${x.n_sagoge>x.sagoge_ids.length?" …":""}`})));c.appendChild(p);
   const m=document.createElement("div");m.className="meta";const add=(t,k)=>{const e=document.createElement("span");e.textContent=t;if(k)e.className=k;m.appendChild(e)};
-  add(`${OB[x.bench]} #${x.id}`);if(x.tasks.length<2)add(x.tasks[0]+" 만");add(OK[x.kind]);if(x.scaleup)add("scaleup 학습","badge bad");if(x.used)add("다른 실험 학습","badge bad");c.appendChild(m);
+  add(`${OB[x.bench]} #${x.id}`);if(x.tasks.length<2)add(x.tasks[0]+" 만");add(OK[x.kind]);c.appendChild(m);
   const t=document.createElement("div");t.className="txt";t.textContent=x.instruction;t.title=s.id;t.onclick=()=>t.classList.toggle("open");c.appendChild(t);g.appendChild(c)}
  if(!r.items.length)g.innerHTML=`<p class="empty">조건에 맞는 문항이 없습니다</p>`;
  const last=Math.max(1,Math.ceil(r.total/r.n));$("o-page").textContent=`${r.page} / ${last}`;$("o-prev").disabled=r.page<=1;$("o-next").disabled=r.page>=last;st.o.last=last}

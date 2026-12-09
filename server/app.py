@@ -10,13 +10,14 @@
   /api/runs?bench&task                        그 과제에 출력 그림이 있는 모델 목록과 점수
   /api/answer?bench&task&run&id               모델 출력 원문 (plan + svg) 과 토큰 수
   /api/overlap?bench&kind&task&trained&q&page&n   SAgoge 와 SArena 에 같이 들어 있는 그림과 분류별 개수
+  /api/ours?bench&task&split&bin&replaced&q&sort&dir&page&n   ours300K 문항 (답 · 원본 SVG 포함) 과 과제 · 구간별 개수
   /file/<절대 경로>                             /DATA 아래 허용된 폴더의 그림 · svg 파일
 """
 import argparse, json, os, sys, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from common.paths import ALLOW, MEDIA, WEB
-from server import overlap
+from server import ours, overlap
 from server.runs import METRICS, answers, item_value, runs
 from server.sagoge import by_id, sagoge
 from server.sarena import sarena
@@ -49,6 +50,7 @@ class H(SimpleHTTPRequestHandler):
             if u.path == "/api/runs": return self.send_json(runs(q.get("bench", "icon"), q.get("task", "text2svg")))
             if u.path == "/api/answer": return self.api_answer(q)
             if u.path == "/api/overlap": return self.api_overlap(q)
+            if u.path == "/api/ours": return self.api_ours(q)
             if u.path == "/api/summary": return self.api_summary()
             self.send_json({"error": "없는 경로"}, 404)
         except Exception as e:
@@ -75,6 +77,13 @@ class H(SimpleHTTPRequestHandler):
 
     def api_overlap(self, q):
         items, n = overlap.search(q); self.send_json({**page(items, "", max(1, int(q.get("page", 1))), min(500, max(1, int(q.get("n") or 60)))), "counts": n})
+
+    def api_ours(self, q):
+        items, n, meta = ours.search(q); dom = q.get("bench", "illustration")
+        r = page(items, "", max(1, int(q.get("page", 1))), min(200, max(1, int(q.get("n") or 40))))
+        r["items"] = [{**x, "answer": ours.answer(x, dom), "raw_svg": ours.raw_svg(x)} for x in r["items"]]
+        r["counts"] = n; r["meta"] = {"built": meta.get("built"), **meta.get("domains", {}).get(dom, {})}; r["stale"] = ours.stale(meta)
+        self.send_json(r)
 
     def api_sarena(self, q):
         bench, task = q.get("bench", "icon"), q.get("task", "text2svg"); items = sarena(bench, task)
